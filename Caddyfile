@@ -1,0 +1,15 @@
+:{$PORT:8080} {
+    root * /srv
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options DENY
+    }
+    header /sw.js Cache-Control "no-cache"
+    file_server
+    handle_errors {
+        rewrite * /404.html
+        file_server
+    }
+}

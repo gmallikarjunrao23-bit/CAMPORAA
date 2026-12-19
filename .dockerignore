@@ -1,0 +1,10 @@
+**
+!Caddyfile
+!frontend/
+!frontend/**
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/uploads/
+**/*.key
+**/*.pem
