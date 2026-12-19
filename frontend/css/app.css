@@ -145,3 +145,6 @@ mark{color:var(--text);background:var(--status-pending-5)}
 .check input{appearance:none;border:2px solid var(--text-muted);width:20px;height:20px;border-radius:6px}
 .check input:checked{background:var(--primary);box-shadow:inset 0 0 0 3px var(--surface-1)}
 tr:has(.check input:checked){background:var(--surface-2)}
+.welcome.stack{display:grid;justify-content:start;gap:8px}
+.welcome a:is(.outline,.primary){border-radius:12px;padding:10px 16px;background:#fff;color:#143890;font-weight:650}
+.welcome a.outline{background:#102f79;color:#fff;border:1px solid #95baff}
