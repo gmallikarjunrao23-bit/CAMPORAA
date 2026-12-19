@@ -1,4 +1,4 @@
-import {h,i,render,toast,empty,field,send,submit,dialog} from '../../ui/app.js'
+import {h,render,toast,empty,field,send,submit,dialog} from '../../ui/app.js'
 import {modes} from '../../ui/controls.js'
 import {remember,session} from '../../core/auth.js'
 import {act,actions,chips,title,editor,textArea,confirmAction,fmt,days,dayName} from './tools.js'
