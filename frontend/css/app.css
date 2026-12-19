@@ -140,3 +140,8 @@ mark{color:var(--text);background:var(--status-pending-5)}
 [data-person] [aria-pressed=true]{background:var(--primary);color:#fff}
 [data-person] [data-act=no][aria-pressed=true]{background:#b42338}
 @media(max-width:760px){.register{bottom:calc(68px + env(safe-area-inset-bottom))}}
+.plannerGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.check{display:grid;place-items:center;width:44px;height:44px}
+.check input{appearance:none;border:2px solid var(--text-muted);width:20px;height:20px;border-radius:6px}
+.check input:checked{background:var(--primary);box-shadow:inset 0 0 0 3px var(--surface-1)}
+tr:has(.check input:checked){background:var(--surface-2)}
