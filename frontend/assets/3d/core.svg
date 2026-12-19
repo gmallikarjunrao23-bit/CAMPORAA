@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<defs>
+<linearGradient id="ice" x2=".75" y2="1"><stop stop-color="#fbffff"/><stop offset=".12" stop-color="#c2ecff"/><stop offset=".29" stop-color="#6fa8ff"/><stop offset=".47" stop-color="#efffff"/><stop offset=".65" stop-color="#91b7ff"/><stop offset=".85" stop-color="#3566ef"/><stop offset="1" stop-color="#cefbff"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#a1f4ff"/><stop offset=".08" stop-color="#60bdff"/><stop offset=".34" stop-color="#3086ff"/><stop offset=".72" stop-color="#1250f5"/><stop offset=".94" stop-color="#1526d9"/><stop offset="1" stop-color="#597bff"/></linearGradient>
+<linearGradient id="rim" x2="1" y2="0"><stop stop-color="#e1ffff"/><stop offset=".1" stop-color="#8affff"/><stop offset=".33" stop-color="#266cff"/><stop offset=".74" stop-color="#183eff"/><stop offset=".97" stop-color="#63b4ff"/><stop offset="1" stop-color="white"/></linearGradient>
+<linearGradient id="shine" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".88"/><stop offset=".6" stop-color="white" stop-opacity="0"/></linearGradient>
+<linearGradient id="white" x2=".35" y2="1"><stop stop-color="white"/><stop offset=".8" stop-color="#f5fcff"/><stop offset="1" stop-color="#c0e1ff"/></linearGradient>
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+<g id="mark" fill="none" stroke-width="64" stroke-linecap="round"><path d="M406 194a150 150 0 1 0 0 212"/><circle cx="450" cy="300" r="38" stroke="none"/></g>
+</defs>
+<rect x="5" y="5" width="590" height="590" rx="162" fill="url(#ice)" stroke="white" stroke-width="6"/>
+<rect x="14" y="14" width="572" height="572" rx="151" fill="url(#rim)" stroke="#edffff" stroke-width="3"/>
+<rect x="29" y="29" width="542" height="542" rx="140" fill="url(#glass)" stroke="#92d8ff" stroke-width="4"/>
+<path fill="url(#shine)" d="M37 218V170Q37 37 177 37H427Q532 37 555 144C410 231 180 178 37 413Z"/>
+<path d="M46 428Q49 552 164 553H427Q550 549 551 420" stroke="url(#rim)" stroke-width="14" filter="url(#blur)" fill="none"/>
+<use href="#mark" transform="translate(0 28)" stroke="#0427af" fill="#0427af" filter="url(#blur)"/>
+<use href="#mark" transform="translate(-3 11)" stroke="#75acff" fill="#75acff"/>
+<use href="#mark" stroke="url(#white)" fill="url(#white)"/>
+</svg>

@@ -1,4 +1,9 @@
 const paths = {
+  play: "M9 6l10 6-10 6zM22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0",
+  shield: "M12 2L3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",
+  tasks:"M9 5H5a2 2 0 0 0-2 2v12q0 2 2 2h14q2 0 2-2V7a2 2 0 0 0-2-2h-4M9 3h6v4H9zM8 13l3 3 5-5",
+  broadcast:"M3 9h5l12-5v16L8 15H3zM8 9v6l2 6H6l-2-6",
+  pause:"M8 5v14M16 5v14",
   layers: "M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10",

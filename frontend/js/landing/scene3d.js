@@ -1,0 +1,170 @@
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const vertex='varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
+const sky=`varying vec2 v;uniform float time,dark;
+float hash(vec2 p){return fract(sin(dot(p,vec2(71.,233.)))*4123.45);}
+void main(){
+ float w=sin(v.x*5.+time*.12)+.025*hash(floor(v*90.));
+ float a=1.-smoothstep(0.,.5,length(v-.5));
+ gl_FragColor=vec4(mix(vec3(.18,.58,1.),vec3(.32,.28,1.),smoothstep(.2,.85,v.y+w*.09)),a*(.24+dark*.17));
+}`
+const tile=`varying vec2 v;uniform float time,dark,quality;uniform sampler2D stamp;
+void main(){
+ vec2 p=abs(v-.5)-.255;float d=length(max(p,0.))+min(max(p.x,p.y),0.)-.215;
+ if(d>0.)discard;
+ vec3 col=mix(vec3(.93,.97,1.),vec3(.12,.22,.42),dark);
+ col+=vec3(.04,.04,.07)*(v.y+.45*sin(time*.7+v.x*2.))*quality;
+ col=mix(col,vec3(.58,.76,1.),.8*(1.-smoothstep(-.065,-.02,d))*(1.-v.y));
+ col=mix(col,vec3(1.),smoothstep(-.037,-.015,d)*.85);
+ float icon=texture2D(stamp,v).a;
+ gl_FragColor=vec4(mix(col,mix(vec3(.1,.32,.94),vec3(.47,.82,1.),dark),icon),(.91+.09*icon)*(1.-smoothstep(-.012,0.,d)));
+}`
+function outline(T){
+ const s=new T.Shape(),r=.52,k=1-r
+ s.moveTo(-k,-1);s.lineTo(k,-1);s.quadraticCurveTo(1,-1,1,-k);s.lineTo(1,k);s.quadraticCurveTo(1,1,k,1);s.lineTo(-k,1);s.quadraticCurveTo(-1,1,-1,k);s.lineTo(-1,-k);s.quadraticCurveTo(-1,-1,-k,-1)
+ return s
+}
+function stamp(T,svg){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=192
+ const ctx=canvas.getContext('2d')
+ ctx.translate(46,46);ctx.scale(100/24,100/24);ctx.lineWidth=1.75;ctx.lineCap=ctx.lineJoin='round'
+ ctx.stroke(new Path2D(svg.querySelector('path').getAttribute('d')))
+ return new T.CanvasTexture(canvas)
+}
+async function start(root,signal){
+ const canvas=root.querySelector('canvas')
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
+ if(!gl)return
+ const T=await import('../../vendor/three@0.174.0/three.module.min.js')
+ if(signal.aborted)return
+ const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,40)
+ const loader=new T.TextureLoader()
+ const face=await loader.loadAsync(root.querySelector('.core').src).catch(()=>null)
+ if(!face||signal.aborted){face?.dispose();renderer.dispose();return}
+ face.colorSpace=T.SRGBColorSpace
+ const time={value:0},dark={value:0},quality={value:1}
+ const plane=new T.PlaneGeometry(1,1)
+ const skyScene=new T.Scene(),skyCam=new T.OrthographicCamera(-.5,.5,.5,-.5,.01,2)
+ skyCam.position.z=1
+ const target=new T.WebGLRenderTarget(128,128)
+ const aurora=new T.ShaderMaterial({uniforms:{time,dark},vertexShader:vertex,fragmentShader:sky})
+ skyScene.add(new T.Mesh(plane,aurora))
+ const backdrop=new T.Mesh(plane,new T.MeshBasicMaterial({map:target.texture,transparent:true,depthWrite:false}))
+ backdrop.position.z=-3;backdrop.scale.setScalar(8.4);backdrop.renderOrder=-4;scene.add(backdrop)
+ const core=new T.Group()
+ scene.add(core)
+ const glass=new T.MeshPhysicalMaterial({color:0x4b95ff,transmission:.32,roughness:.19,metalness:.18,clearcoat:1,thickness:.22})
+ const cheap=new T.ShaderMaterial({vertexShader:'varying vec3 n; void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){float f=pow(1.-abs(normalize(n).z),2.);gl_FragColor=vec4(mix(vec3(.12,.34,.97),vec3(.7,.94,1.),f),1.);}'})
+ const geo=new T.ExtrudeGeometry(outline(T),{depth:.29,bevelSize:.035,bevelThickness:.05,bevelSegments:6,curveSegments:16})
+ geo.center()
+ const body=new T.Mesh(geo,glass);core.add(body)
+ const front=new T.Mesh(plane,new T.MeshBasicMaterial({map:face,transparent:true,alphaTest:.05}))
+ front.scale.setScalar(2.08);front.position.z=.201;core.add(front)
+ const key=new T.DirectionalLight(0xffffff,3),rim=new T.DirectionalLight(0x83cfff,4),ambient=new T.AmbientLight(0xffffff,1.5)
+ key.position.set(-4,4,4);rim.position.set(4,-1,-3);scene.add(key,rim,ambient)
+ const tiles=[...root.querySelectorAll('.sat')].map((el,i)=>{
+ const texture=stamp(T,el.querySelector('svg'))
+ const mesh=new T.Mesh(plane,new T.ShaderMaterial({uniforms:{time,dark,quality,stamp:{value:texture}},vertexShader:vertex,fragmentShader:tile,transparent:true,depthWrite:false}))
+ mesh.userData={x:(+el.dataset.x-50)*.06,y:(50-el.dataset.y)*.06,phase:i,el,texture}
+ mesh.rotation.z=(i%2?-.17:.16);mesh.scale.setScalar(.67)
+ scene.add(mesh);return mesh
+ })
+ const points=new T.BufferGeometry(),pos=new Float32Array(3600)
+ for(let n=0;n<pos.length;n++)pos[n]=(Math.random()-.5)*(n%3===2?3:6)
+ points.setAttribute('position',new T.BufferAttribute(pos,3))
+ const stars=new T.Points(points,new T.ShaderMaterial({uniforms:{time,dark},transparent:true,depthWrite:false,vertexShader:`uniform float time;varying float a;void main(){a=.5+.5*sin(time+position.x*24.);gl_PointSize=1.+a*1.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float dark;varying float a;void main(){gl_FragColor=vec4(mix(vec3(.12,.43,1.),vec3(.84,.95,1.),dark),a*(.28+dark*.43));}`}))
+ scene.add(stars)
+ const pointer=new T.Vector2(9,9),ray=new T.Raycaster(),look=new T.Vector2()
+ let visible=false,lost=false,frame=0,last=0,total=0,count=0,level=2,stable=0,rendered=0,hover=null,scroll=0
+ const theme=new MutationObserver(light)
+ function light(){dark.value=Number(document.documentElement.dataset.theme==='dark');ambient.intensity=dark.value?.9:1.65;rim.intensity=dark.value?6:3}
+ light();theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+ function resize(){
+ const px=Math.min(devicePixelRatio,[1,1.5,2][level])
+ renderer.setPixelRatio(px);renderer.setSize(root.clientWidth,root.clientWidth,false)
+ body.material=level===2?glass:cheap
+ points.setDrawRange(0,[480,800,1200][level]);quality.value=level/2
+ root.dataset.level=level
+ }
+ const sizes=new ResizeObserver(resize);sizes.observe(root);resize()
+ function tick(now){
+ const dt=last?now-last:16;last=now
+ total+=dt;count++
+ if(total>=2000){
+ const avg=total/count
+ if(avg>20&&level>0){level--;resize()}
+ stable=avg<18?stable+1:0
+ if(stable>=4&&level<2){level++;stable=0;resize()}
+ total=count=0
+ }
+ time.value+=Math.min(50,dt)/1000
+ const t=time.value
+ core.rotation.set(.17+.08*Math.sin(t*.52),.40+.17*Math.cos(t*.36),-.20+.055*Math.sin(t*.41))
+ const drift=pointer.x===9
+ look.x+=((drift?.025*Math.sin(t*.3):pointer.x*.1)-look.x)*.055
+ look.y+=((drift?.025*Math.cos(t*.3):pointer.y*.1)-look.y)*.055
+ const z=8.24+scroll*2
+ camera.position.set(look.x*z,look.y*z,z);camera.lookAt(0,0,0);camera.updateMatrixWorld()
+ for(const m of tiles){
+ const u=m.userData
+ if(m!==hover)u.phase+=Math.min(dt,50)*(.00025+.000025*Math.abs(u.x))
+ const spread=1+scroll*.48
+ m.position.set((u.x+.105*Math.cos(u.phase))*spread,(u.y+.075*Math.sin(u.phase))*spread,.22*Math.sin(u.phase))
+ m.scale.setScalar(m.scale.x+((m===hover?.724:.67)-m.scale.x)*.15)
+ }
+ ray.setFromCamera(pointer,camera)
+ const hit=drift?null:ray.intersectObjects(tiles,false)[0]?.object
+ if(hit!==hover){hover?.userData.el.classList.remove('hit');hover=hit;hover?.userData.el.classList.add('hit')}
+ if(rendered%4===0){renderer.setRenderTarget(target);renderer.render(skyScene,skyCam);renderer.setRenderTarget(null)}
+ renderer.render(scene,camera)
+ if(!rendered)root.classList.add('live')
+ if(rendered++%30===0){
+ const {geometries,textures}=renderer.info.memory
+ root.dataset.resources=[geometries,textures,renderer.info.programs.length].join('/')
+ root.dataset.frames=rendered
+ }
+ frame=requestAnimationFrame(tick)
+ }
+ function sync(){
+ cancelAnimationFrame(frame);last=total=count=0
+ const run=visible&&!document.hidden&&!lost&&!signal.aborted
+ root.dataset.running=run
+ if(run)frame=requestAnimationFrame(tick)
+ }
+ const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
+ observer.observe(root)
+ document.addEventListener('visibilitychange',sync,{signal})
+ window.addEventListener('scroll',()=>{scroll=Math.min(1,scrollY/innerHeight)},{signal,passive:true})
+ root.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse')return
+ const r=root.getBoundingClientRect();pointer.set((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height)
+ },{signal})
+ root.addEventListener('pointerleave',()=>pointer.set(9,9),{signal})
+ if(matchMedia('(pointer:coarse)').matches)window.addEventListener('deviceorientation',e=>{if(e.gamma!=null)pointer.set(Math.sin(e.gamma*.02),Math.sin(e.beta*.02))},{signal})
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;root.classList.remove('live');sync()},{signal})
+ canvas.addEventListener('webglcontextrestored',()=>{lost=false;rendered=0;resize();sync()},{signal})
+ signal.addEventListener('abort',()=>{
+ sync();observer.disconnect();sizes.disconnect();theme.disconnect();root.classList.remove('live')
+ for(const m of tiles)m.userData.texture.dispose()
+ const assets=new Set([face,glass,cheap,aurora,target])
+ scene.traverse(o=>{if(o.geometry)assets.add(o.geometry);if(o.material)assets.add(o.material)})
+ assets.forEach(a=>a.dispose());renderer.dispose()
+ },{once:true})
+}
+/** Defer WebGL until the word reveal has begun. Leave the still artwork in place on failure. */
+export function scene(root,signal){
+ let controller
+ function reset(){
+ controller?.abort()
+ if(reduce.matches||signal.aborted||(navigator.hardwareConcurrency<=4&&navigator.deviceMemory<=4))return
+ controller=new AbortController()
+ const local=controller.signal
+ const timer=setTimeout(()=>{
+ const launch=()=>{if(!local.aborted)start(root,local).catch(()=>root.classList.remove('live'))}
+ if(window.requestIdleCallback)window.requestIdleCallback(launch,{timeout:1500})
+ else launch()
+ },850)
+ local.addEventListener('abort',()=>clearTimeout(timer))
+ }
+ reduce.addEventListener('change',reset,{signal});signal.addEventListener('abort',reset);reset()
+}
