@@ -1,5 +1,5 @@
 import {h,render,toast,empty,loading,failure} from '../../ui/app.js'
-import {act,actions,calendar,chips,csv,dateKey,line} from '../shared/tools.js'
+import {act,actions,calendar,chips,csv,dateKey} from '../shared/tools.js'
 /** Keep edits local until a complete register is explicitly saved. */
 export async function attendance(ctx){
  const {api,host,signal,setGuard}=ctx,subjects=await api('/subjects')
@@ -55,7 +55,7 @@ export async function attendance(ctx){
  if(id!==version||dirty()||busy||signal.aborted)throw new Error('Open the saved register to edit it.')
  await api(url,{body:{day:date,marks:before}});await load();toast('Previous marks restored.')
  })
- }finally{busy=false;host.inert=false;queueMicrotask(()=>{if(host.querySelector('output'))update()})}
+ }finally{busy=false;host.inert=false;setTimeout(()=>{if(host.querySelector('output'))update()})}
  }})
  host.addEventListener('keydown',e=>{
  const row=e.target.closest('[data-person]')
