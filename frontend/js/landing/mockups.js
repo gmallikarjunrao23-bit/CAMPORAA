@@ -40,7 +40,7 @@ export function content() {
  <div class="roleContent" aria-live="polite"></div></section>
  <section id="faq" class="wrap block"><div><div class="kicker">${t("faq")}</div><h2>${t("faqHeading")}</h2></div><div>${t("questions").map(([q, a]) => h`<details name="faq"><summary>${q}</summary><p>${a}</p></details>`)}
  <div class="trustline">${i("shield", 24)}<div><strong>${t("trust")}</strong><p>${t("privacy")}</p></div></div></div></section>
- <footer id="start"><div class="wrap"><div class="giant">CAMPORA</div><a class="cta magnetic" href="#rolesLink">${t("finishCta")}${i("arrow")}</a>
+ <footer id="start"><div class="wrap"><div class="giant">CAMPORA</div><a class="cta magnetic" href="app.html#register">${t("finishCta")}${i("arrow")}</a>
  <div class="footnav">${brand()}<a href="#features">${t("features")}</a><a href="#faq">${t("faq")}</a><div>${toggle()}<a href="#home">${t("backTop")}${i("up", 16)}</a></div></div>
  <small>${t("project")}</small></div></footer>
  <div class="dots" aria-hidden="true">${sections.map((k) => h`<span data-dot="${k}"></span>`)}</div>
@@ -110,18 +110,11 @@ export function previews(root, signal) {
       const d = b.dataset;
       if ("role" in d) role(+d.role);
       if ("close" in d) dialog.close();
-      if ("tour" in d || "login" in d) {
-        const login = "login" in d;
-        dialog.querySelector("h2").textContent = t(
-          login ? "loginTitle" : "demoTitle",
+      if ("tour" in d) {
+dialog.querySelector('h2').textContent=t('demoTitle')
+render(body,h`<div class="screen animate"></div><div class="row">${controls()}<button class="round" data-play></button></div>`,
         );
-        render(
-          body,
-          login
-            ? h`<p>${t("loginNote")}</p><a class="cta" href="#rolesLink" data-close>${t("seeRoles")}${i("arrow")}</a>`
-            : h`<div class="screen animate"></div><div class="row">${controls()}<button class="round" data-play></button></div>`,
-        );
-        if (!login) {
+        {
           step = 0;
           display();
           playback(

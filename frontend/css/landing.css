@@ -1677,3 +1677,5 @@ main:focus {
     animation-play-state: paused;
   }
 }
+.loginLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:550}
+@media(max-width:960px){.actions .loginLink{display:none}}

@@ -47,12 +47,12 @@ export function hero() {
     [89, 66],
   ];
   return h`<a class="skip" href="#content">${t("skip")}</a>
- <header><div class="wrap nav">${brand()}<nav aria-label="${t("navigation")}">${links}</nav><div class="actions">${toggle()}<button data-login>${t("login")}</button><a class="cta magnetic" href="#rolesLink">${t("begin")}${i("arrow", 18)}</a><button class="hamb" aria-expanded="false" aria-label="${t("open")}" title="${t("open")}">${i("menu")}</button></div></div><nav hidden class="mobile">${links}<button data-login>${t("login")}</button></nav></header>
+ <header><div class="wrap nav">${brand()}<nav aria-label="${t("navigation")}">${links}</nav><div class="actions">${toggle()}<a class="loginLink" href="app.html#login">${t("login")}</a><a class="cta magnetic" href="app.html#register">${t("begin")}${i("arrow", 18)}</a><button class="hamb" aria-expanded="false" aria-label="${t("open")}" title="${t("open")}">${i("menu")}</button></div></div><nav hidden class="mobile">${links}<a class="loginLink" href="app.html#login">${t("login")}</a></nav></header>
  <main id="content" tabindex="-1"><section id="home">
  <div class="wrap first"><div class="copy"><div class="eyebrow"><b></b>${t("overline")}</div>
  <h1 aria-label="${t("hero")}">${lines.map((line, n) => h`<span aria-hidden="true">${line.map((word, k) => h`<em style="--delay:${(n * 2 + k) * 75}ms">${word}</em> `)}</span>`)}</h1>
  <p>${t("pitch")}</p>
- <div class="ctas"><a class="cta magnetic" href="#rolesLink">${t("begin")}${i("arrow", 20)}</a><button class="watch" data-tour>${i("play", 22)}${t("tour")}</button></div>
+ <div class="ctas"><a class="cta magnetic" href="app.html#register">${t("begin")}${i("arrow", 20)}</a><button class="watch" data-tour>${i("play", 22)}${t("tour")}</button></div>
  <div class="trust">${i("cap", 20)}${t("built")}</div></div>
  <div class="scene" role="img" aria-label="${t("sampleLabel")}">
  <svg class="orbits" viewBox="0 0 700 700" aria-hidden="true">
