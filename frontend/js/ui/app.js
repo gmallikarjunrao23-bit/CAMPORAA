@@ -20,7 +20,7 @@ export function modal(title,body,cls=''){
 }
 /** A labelled field with an inline validation region. */
 export function field(label,name,type='text',value='',required=true,attrs=h``){
- return h`<label class="control">${label}<input name="${name}" type="${type}" value="${value}" ${required?h`required`:''} ${attrs} aria-describedby="err-${name}"><small id="err-${name}" class="bad"></small></label>`
+ return h`<label class="control"><span>${label}</span><input name="${name}" type="${type}" value="${value}" ${required?h`required`:''} ${attrs} aria-describedby="err-${name}"><small id="err-${name}" class="bad"></small></label>`
 }
 /** Custom listbox with keyboard operation and a hidden form value. */
 export function select(label,name,rows,selected='',placeholder='Choose an option'){

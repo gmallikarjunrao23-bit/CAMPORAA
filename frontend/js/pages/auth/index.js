@@ -5,6 +5,7 @@ import {allowed} from '../../core/router.js'
 /** Public student registration and shared sign-in. */
 export function mount({root,id,api,signal}){
  const join=id==='register'
+ root.addEventListener("input",e=>e.target.toggleAttribute("data-filled",!!e.target.value),{signal})
  render(root,h`<main class="auth">
  <div class="brandPane"><a class="mark" href="./"><img width="38" height="38" alt="" src="assets/brand/orbit.svg">CAMPORA</a>
  <div class="art"><img src="assets/3d/core.svg" width="240" height="240" alt=""></div>

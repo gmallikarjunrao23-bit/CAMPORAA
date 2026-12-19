@@ -45,7 +45,7 @@ export async function api(path,{body,signal,file=false,progress}={}){
  if(token&&code===401&&session()?.token===token)logout(true)
  const error=new Error(data?.error||(!code?'Cannot reach the campus server. Check your connection.':'The server could not complete this request.'))
  error.status=code
- error.requestId=result?.getResponseHeader('X-Request-ID')
+ error.requestId=data?.request_id
  throw error
  }
 }
