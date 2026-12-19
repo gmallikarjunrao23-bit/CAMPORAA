@@ -1662,3 +1662,18 @@ main:focus {
     transition: none;
   }
 }
+@media (pointer: coarse) {
+  #preview::backdrop {
+    backdrop-filter: none;
+    background: #06112ba6;
+  }
+  .float,
+  header.scrolled,
+  header:has(.mobile:not([hidden])) {
+    backdrop-filter: none;
+    background: var(--surface-1);
+  }
+  body:has(#preview[open]) *:not(dialog, dialog *) {
+    animation-play-state: paused;
+  }
+}
