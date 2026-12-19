@@ -1,0 +1,9 @@
+@layer reset{
+*,*::before,*::after{box-sizing:border-box;min-inline-size:0;scrollbar-color:var(--text-muted) var(--bg);scrollbar-width:thin}
+body,h1,h2,h3,p,ol{margin:0}
+button,input,textarea,summary{font:inherit;color:inherit;appearance:none;background:none;border:0;padding:0}
+button,summary,label:has([type=checkbox],[type=radio]){cursor:pointer;touch-action:manipulation}
+a{color:var(--link)}
+svg,img{display:block;flex:none}
+[hidden]{display:none!important}
+}

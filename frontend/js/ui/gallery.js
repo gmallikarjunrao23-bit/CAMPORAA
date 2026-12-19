@@ -7,7 +7,7 @@ export const ids=Object.keys(names)
 export const roles=['student','lecturer','admin']
 export const statuses=['sent','pending','late']
 let serial=0
-const more=()=>u('menu','more','more')
+
 const split=()=>h`<div class="split">${b('save','save','primary')} ${u('menu','down','more')}</div>`
 const avatars=['AK','SR','MJ','DP','RK','VS']
 /** Render a lab specimen, including all button variants in expanded view. */
@@ -18,7 +18,7 @@ export function specimen(id,full=false){
  case 'input':return h`<div class="field"><label>${i('mail',18)}<input type="email" autocomplete="off" placeholder=" " required aria-describedby="${uid}"><span>${t('email')}</span><span class="suffix"></span></label><small id="${uid}">${full?t('hint'):''}</small></div>`
  case 'badge':return statuses.map(badge)
  case 'switches':return h`${c('switch','on',true)}${c('switch','off')}`
- case 'avatars':return h`<div class="avatars">${avatars.slice(0,4).map(x=>h`<span>${x}</span>`)}<button data-act="people" aria-label="${t('morePeople')}">+2</button></div>`
+ case 'avatars':return h`<div class="avatars">${avatars.slice(0,4).map(x=>h`<span>${x}</span>`)}<button data-act="people" aria-label="+2 ${t('morePeople')}">+2</button></div>`
  case 'progress':return h`${gauge(72)}<div class="stack bar"><div class="between"><strong>${t('progressTitle')}</strong>72%</div><progress max="100" value="72" aria-label="${t('bar')}"></progress></div>${full?h`<input type="range" aria-label="${t('percent')}" value="72">`:''}`
  case 'check':return h`${c('checkbox','required',true)}${c('checkbox','optional')}`
  case 'radio':return h`${c('radio','day',true,uid)}${c('radio','week',false,uid)}`
@@ -36,13 +36,13 @@ export function specimen(id,full=false){
  case 'message':return h`<div class="stack messages"><span>${t('question')}</span><span>${t('answer')}</span></div>`
  case 'notice':return h`${i('bell')}<strong>${t('noticeTitle')}</strong>${b('read','read','outline')}`
  case 'qr':return h`<img width="124" height="124" src="assets/icons/sample.svg" alt="${t('qrText')}" loading="lazy" decoding="async">`
- case 'crumbs':return h`<nav class="inline">${b('home','library')}${i('right',16)}${t('example')}</nav>`
+ case 'crumbs':return h`<div role="group" aria-label="${t(id)}" class="inline">${b('home','library')}${i('right',16)}${t('example')}</div>`
  case 'pagination':return h`${u('prev','left','previous')}<output>1 / 3</output>${u('next','right','next')}`
  case 'step':return h`<ol class="steps">${['stepOne','stepTwo','stepThree'].map((s,n)=>h`<li><button data-act="step" aria-pressed="${n===0}">${t(s)}</button></li>`)}</ol>`
  case 'accordion':return h`<details><summary>${t('question')}</summary>${t('answer')}</details>`
  case 'header':return h`<div class="between wide"><h3>${t('notes')}</h3>${b('add','add','primary','plus')}</div>`
  case 'sidebar':return b('home','overview','selected wide','grid')
- case 'bottom':return h`<nav class="inline">${['home','book','calendar'].map((icon,n)=>u('jump',icon,['overview','notes','schedule'][n],['buttons','row','date'][n]))}</nav>`
+ case 'bottom':return h`<div role="group" aria-label="${t(id)}" class="inline">${['home','book','calendar'].map((icon,n)=>u('jump',icon,['overview','notes','schedule'][n],['buttons','row','date'][n]))}</div>`
  case 'kbd':return h`<kbd>Ctrl</kbd> + <kbd>K</kbd>`
  case 'toast':return b('save','saveNote','primary','save')
  case 'banner':return h`<div class="banner">${i('info')}${t('noticeText')}${u('dismiss','close','dismiss')}</div>`

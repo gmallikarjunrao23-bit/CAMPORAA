@@ -14,12 +14,12 @@ const glyphs=[['grid','palette','type','panels','layers','spark','shapes'],['poi
 const catalog=['components',...foundations,...groups]
 function navigation(){
  return h`<div class="brand"><img src="assets/brand/orbit.svg" width="36" height="36" alt="">${t('systemName')}</div>
- <nav>${sections.map((group,n)=>h`<h2 class="caption">${t(n?'categories':'library')}</h2>${group.map((k,j)=>h`<button data-act="section" data-value="${k}">${i(glyphs[n][j])}${t(k)}</button>`)}`)}</nav>
+ <nav aria-label="${t('library')}">${sections.map((group,n)=>h`<h2 class="caption">${t(n?'categories':'library')}</h2>${group.map((k,j)=>h`<button data-act="section" data-value="${k}">${i(glyphs[n][j])}${t(k)}</button>`)}`)}</nav>
  <footer>${i('layers')} ${t('title')}<span>${t('version')}</span></footer>`
 }
 function shell(){return h`<a href="#content" class="skip">${t('skip')}</a><aside>${navigation()}</aside>
  <div class="workspace"><header class="top"><div class="inline">${u('nav','menu','open')}<span class="trail">${i('layers')}${t('title')}${i('right',16)}</span><strong id="current"></strong></div>
- <div class="inline tools"><button data-act="palette" class="search" aria-label="${t('search')}">${i('search',18)}<span>${t('search')}</span><kbd>⌘ K</kbd></button>${modes()}</div></header>
+ <div class="inline tools"><button data-act="palette" class="search" aria-label="${t('search')} ⌘ K">${i('search',18)}<span>${t('search')}</span><kbd>⌘ K</kbd></button>${modes()}</div></header>
  <main tabindex="-1" id="content"><div class="hero"><div class="caption"><span></span>${t('systemName')} ${t('title')}</div><h1></h1><p>${t('intro')}</p></div>
  <div class="toolbar"><div class="filters"></div><div class="views" role="group" aria-label="${t('mode')}">${u('grid','grid','grid')}${u('list','list','list')}</div></div>
  <div class="cards"></div></main></div><div id="toasts" aria-live="polite"></div><div id="tips" role="tooltip" hidden></div>`}
@@ -69,6 +69,7 @@ export function mount({root}){
  })
  host.querySelectorAll('.state').forEach(el=>{
  const s=el.dataset.state
+ if(s==='disabled')el.querySelector('.demo').inert=true
  if(['disabled','loading'].includes(s))el.querySelectorAll('input,button,textarea').forEach(x=>{x.disabled=true;if(s==='loading')x.setAttribute('aria-busy','true')})
  if(s==='invalid'||s==='success'){
  const input=el.querySelector('.field input')
@@ -93,6 +94,7 @@ export function mount({root}){
  }
  function dismiss(dialog){
  picker.close(false)
+ if(dialog.contains(find('#tips')))root.append(find('#tips'))
  dialog.close()
  dialog.remove()
  dialog.cleanup.abort()
@@ -106,7 +108,8 @@ export function mount({root}){
  render(d,h`<div class="between dialogTitle"><h2>${t(title)}</h2>${u('cancel','close','close')}</div><div class="bodyArea">${kind==='expand'?comparison(value):kind==='nav'?navigation():kind==='palette'?h`<label class="box">${i('search')}<input type="search" autofocus placeholder="${t('search')}" aria-label="${t('search')}"></label><div class="results" aria-live="polite"></div>`:overlay(kind)}</div><div class="local" aria-live="polite"></div>`)
  root.append(d)
  d.addEventListener('cancel',e=>{e.preventDefault();dismiss(d)})
- d.addEventListener('click',e=>{if(e.target===d&& !d.matches(':hover'))dismiss(d)})
+ d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dismiss(d)})
+ if(kind==='nav')d.querySelector('[data-value="'+current+'"]').setAttribute('aria-current','page')
  if(kind==='sheet'){
  const bar=d.querySelector('.dialogTitle')
  let start
