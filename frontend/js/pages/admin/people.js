@@ -55,6 +55,7 @@ export async function people(ctx) {
     out = host.querySelector(".results");
   input.value = person;
   function draw() {
+    host.querySelector("[data-act=add]").hidden = roles[tab] === "admin";
     const q = input.value.trim().toLowerCase();
     filtered = users
       .filter(

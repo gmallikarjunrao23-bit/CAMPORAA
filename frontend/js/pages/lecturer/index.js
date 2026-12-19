@@ -77,11 +77,6 @@ async function notes(ctx) {
     },
   });
 }
-const times = (count) =>
-  Array.from({ length: count }, (_, n) => ({
-    id: String(n).padStart(2, "0"),
-    name: String(n).padStart(2, "0"),
-  }));
 async function assignments(ctx) {
   const { api, host, refresh } = ctx;
   const [subjects, work] = await Promise.all([
@@ -105,7 +100,6 @@ async function assignments(ctx) {
     const labels = [
       translate("app.all"),
       translate("app.submitted"),
-      translate("app.pending"),
       translate("app.late"),
     ];
     const visible = rows.filter(
@@ -113,7 +107,7 @@ async function assignments(ctx) {
     );
     render(
       host.querySelector('[data-review="' + id + '"]'),
-      h`<small>${rows.filter((x) => x.submitted).length} of ${rows.length} submitted</small>${
+      h`<small>${rows.filter((x) => x.submitted).length} submitted</small>${
         filter < 0
           ? ""
           : h`<div class="stack">${chips(labels, filter, "filter")}${
@@ -153,10 +147,10 @@ async function assignments(ctx) {
     create: () =>
       editor(
         translate("app.new.assignment"),
-        h`${subject(subjects)}${field(translate("app.title"), "title")}${textArea(translate("app.instructions"), "details")}${calendar(translate("app.deadline"), "day")}<div class="row">${select(translate("app.hour"), "hour", times(24), "17")}${select(translate("app.minute"), "minute", times(60), "00")}</div>`,
+        h`${subject(subjects)}${field(translate("app.title"), "title")}${textArea(translate("app.instructions"), "details")}${calendar(translate("app.deadline"), "day")}`,
         translate("app.publish"),
-        async ({ day, hour, minute, subject_id, ...data }) => {
-          const deadline = day + "T" + hour + ":" + minute;
+        async ({ day, subject_id, ...data }) => {
+          const deadline = day;
           if (cutoff(deadline) <= Date.now())
             throw new Error(translate("app.choose.a.future.deadline"));
           await api("/assignments", {

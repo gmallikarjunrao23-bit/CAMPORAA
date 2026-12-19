@@ -19,21 +19,14 @@ const clock = (label, name, value) =>
     true,
     h`pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:MM"`,
   );
-const subject = (row, index = "") =>
-  row?.subject_id
-    ? h`<input type="hidden" name="subject${index}" value="${row.subject_id}">`
-    : field(
-        (row?.subject || translate("app.subject")) + " · subject ID",
-        "subject" + index,
-        "text",
-        "",
-        true,
-        h`inputmode="numeric" pattern="[1-9][0-9]*"`,
-      );
 /** Check locally known conflicts before posting individual periods. */
 export async function timetable(ctx) {
   const { api, host, refresh } = ctx,
-    [classes, rows] = await Promise.all([api("/classes"), api("/timetable")]);
+    [classes, rows, subjects] = await Promise.all([
+      api("/classes"),
+      api("/timetable"),
+      api("/all-subjects"),
+    ]);
   if (!classes.length)
     return render(
       host,
@@ -44,13 +37,21 @@ export async function timetable(ctx) {
     );
   const current =
     classes.find((c) => c.id == sessionStorage.scheduleClass) || classes[0];
+  const options = subjects.filter((item) => item.class_id === current.id);
+  const subject = (row, index = "") =>
+    select(
+      translate("app.subject"),
+      "subject" + index,
+      options,
+      options.find((item) => item.name === row?.subject)?.id,
+    );
   const periods = (day) =>
     rows
       .filter((r) => r.class_name === current.name && r.weekday == day)
       .sort((a, b) => a.start.localeCompare(b.start));
   render(
     host,
-    h`<div class="row">${select(translate("app.class"), "class", classes, current.id)}${act("print", translate("app.print"))}</div><small>${translate("app.use.the.subject.id.from.your.campus.records.lecturer.conflicts.can.only.be.checked.where.a.matching.lecturer.is.known")}</small><div class="columns plannerGrid">${days.map(
+    h`<div class="row">${select(translate("app.class"), "class", classes, current.id)}${act("print", translate("app.print"))}</div><div class="columns plannerGrid">${days.map(
       (day, n) => {
         const slots = periods(n + 1);
         return h`<section class="card stack">${title(day)}${slots.length ? slots.map((r) => h`<div class="line"><span>${r.start} – ${r.finish}<br><strong>${r.is_break ? translate("app.break") : r.subject}</strong><br><small>${r.lecturer}</small></span>${act("remove", translate("app.delete"), r.id, "danger")}</div>`) : h`<small>${translate("app.no.periods")}</small>`}<div class="row">${act("add", translate("app.period"), n + 1, "outline", "plus")}${act("break", translate("app.break"), n + 1)}${slots.length ? act("copy", translate("app.copy.day"), n + 1) : ""}</div></section>`;
@@ -100,7 +101,12 @@ export async function timetable(ctx) {
           slot,
           pause
             ? null
-            : rows.find((r) => r.subject_id == slot.subject_id)?.lecturer,
+            : rows.find(
+                (r) =>
+                  r.class_name === current.name &&
+                  r.subject ===
+                    options.find((item) => item.id === slot.subject_id)?.name,
+              )?.lecturer,
         );
         await save(slot);
         refresh();

@@ -30,7 +30,7 @@ Open [the homepage](http://localhost:3000/) or [the component library](http://lo
 
 ## Hosting
 
-Serve the contents of `frontend/` over HTTPS. The canonical URL, Open Graph images, sitemap and robots file assume the GitHub Pages project path `https://gmallikarjunrao23-bit.github.io/CAMPORAA/`. Replace that base in `index.html`, `robots.txt` and `sitemap.xml` for a different host. A Git push alone does not enable Pages.
+Serve the contents of `frontend/` over HTTPS. The canonical URL, Open Graph images, sitemap and robots file assume the production Railway URL `https://campora-web-production.up.railway.app/`. Replace that base in `index.html`, `robots.txt` and `sitemap.xml` for a different host. A Git push alone does not enable Pages.
 
 On HTTPS or localhost, open the site online first. Use the installation option in a supporting browser. The service worker stores the offline recovery page. Campus records and sign-in require a connection.
 
