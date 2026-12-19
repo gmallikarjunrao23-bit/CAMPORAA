@@ -1,7 +1,7 @@
 import { html as h, render } from "../core/dom.js";
 import { t } from "../i18n/en.js";
 import { tool, badge, btn } from "./controls.js";
-import { statuses } from "./gallery.js";
+import { statuses } from "./samples.js";
 const samples = ["AK", "SR", "MJ", "DP", "VS", "RK"];
 /** Mount an independent, keyboard-sortable sample table. */
 export function table(host, signal, state = "") {

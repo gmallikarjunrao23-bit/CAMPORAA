@@ -1,7 +1,7 @@
 import { html as h, render } from "../core/dom.js";
 import { t } from "../i18n/en.js";
 import { tool, btn } from "./controls.js";
-import { roles } from "./gallery.js";
+import { roles } from "./samples.js";
 /** Manage a single transient menu, listbox or picker within its owning dialog. */
 export function pickers(root, signal) {
   let popup, trigger, controller;
