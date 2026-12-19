@@ -6,7 +6,7 @@
 <linearGradient id="shine" x2=".75" y2="1"><stop stop-color="white" stop-opacity=".88"/><stop offset=".6" stop-color="white" stop-opacity="0"/></linearGradient>
 <linearGradient id="white" x2=".35" y2="1"><stop stop-color="white"/><stop offset=".8" stop-color="#f5fcff"/><stop offset="1" stop-color="#c0e1ff"/></linearGradient>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
-<g id="mark" fill="none" stroke-width="64" stroke-linecap="round"><path d="M406 194a150 150 0 1 0 0 212"/><circle cx="450" cy="300" r="38" stroke="none"/></g>
+<g id="mark" stroke-width="64" stroke-linecap="round"><path fill="none" d="M406 194a150 150 0 1 0 0 212"/><circle cx="450" cy="300" r="38" stroke="none"/></g>
 </defs>
 <rect x="5" y="5" width="590" height="590" rx="162" fill="url(#ice)" stroke="white" stroke-width="6"/>
 <rect x="14" y="14" width="572" height="572" rx="151" fill="url(#rim)" stroke="#edffff" stroke-width="3"/>
