@@ -1,0 +1,6 @@
+@media print{
+ body,.card,.workspace,main{color:#111!important;background:white!important;margin:0!important;box-shadow:none!important}
+ header,aside,.bottom,.printHide,button,.dayTabs,dialog,#toasts,.filters,.control,.box{display:none!important}
+ #page{padding:0}.week{display:grid;grid-template-columns:repeat(3,1fr)}.week .card,.week .card:not(.selectedDay){display:block;break-inside:avoid}
+ .tableWrap{overflow:visible;max-height:none}tr{break-inside:avoid}
+}
