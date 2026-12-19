@@ -1,6 +1,32 @@
-@layer utilities{
-.skip{position:fixed;top:8px;left:8px;transform:translateY(-150%);padding:12px;background:var(--surface-1);z-index:var(--cursor);border-radius:10px}
-.skip:focus{transform:none}
-@media(prefers-contrast:more){:root,[data-theme]{--text-muted:var(--text);--border:var(--text);--border-strong:var(--text);--line:var(--text)}}
-@media(forced-colors:active){input{appearance:auto}button{border:1px solid ButtonText}}
+@layer utilities {
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    transform: translateY(-150%);
+    padding: 12px;
+    background: var(--surface-1);
+    z-index: var(--cursor);
+    border-radius: 10px;
+  }
+  .skip:focus {
+    transform: none;
+  }
+  @media (prefers-contrast: more) {
+    :root,
+    [data-theme] {
+      --text-muted: var(--text);
+      --border: var(--text);
+      --border-strong: var(--text);
+      --line: var(--text);
+    }
+  }
+  @media (forced-colors: active) {
+    input {
+      appearance: auto;
+    }
+    button {
+      border: 1px solid ButtonText;
+    }
+  }
 }

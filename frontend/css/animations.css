@@ -1,12 +1,57 @@
-@keyframes enter{from{opacity:0;transform:translateY(8px)}}
-@keyframes spin{to{transform:rotate(1turn)}}
-@keyframes pulse{to{opacity:.5}}
-@keyframes decay{to{transform:scaleX(0)}}
-.glare{position:relative;overflow:hidden}
-.glare:hover::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),#ffffff42,transparent 60%)}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-@media(prefers-reduced-motion:reduce){
-*,*::after,*::before{animation:none!important;transition:none!important}
-dialog[open]{animation:fade 100ms!important}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
-@keyframes fade{from{opacity:0}}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes decay {
+  to {
+    transform: scaleX(0);
+  }
+}
+.glare {
+  position: relative;
+  overflow: hidden;
+}
+.glare:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    #ffffff42,
+    transparent 60%
+  );
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  dialog[open] {
+    animation: fade 100ms !important;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
