@@ -1,0 +1,8 @@
+.env*
+*.db*
+*.sqlite*
+uploads/
+node_modules/
+*.pem
+*.key
+secrets/
