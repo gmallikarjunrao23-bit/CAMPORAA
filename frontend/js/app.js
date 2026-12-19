@@ -8,6 +8,7 @@ import {modes} from './ui/controls.js'
 
 const root=document.querySelector('#app')
 const lifetime=new AbortController()
+for(const k of ["compact","reduce"])document.body.classList.toggle(k,localStorage[k]==="yes")
 controls(lifetime.signal)
 let release=()=>{},active,guard,previous
 const recentKey=user=>'recent.'+user.id
