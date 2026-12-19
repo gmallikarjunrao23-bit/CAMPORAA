@@ -263,6 +263,7 @@ export function scrolling(root, signal) {
   if (location.hash || scrollY) activate();
   signal.addEventListener("abort", () => {
     token++;
+    hoverCleanup();
     cancelAnimationFrame(frame);
     dispose();
   });
