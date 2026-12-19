@@ -31,7 +31,13 @@ function shell(ctx){
  <main id="page"><h1 tabindex="-1">${title}</h1><div class="outlet">${loading}</div></main>
  <nav class="bottom">${paths.slice(0,4).map(k=>link(k,id))}<button data-do="more">${i('menu')}More</button></nav></div></div>`)
  ctx.host=root.querySelector('.outlet')
- ctx.setGuard=fn=>guard=fn
+ ctx.setGuard=fn=>{if(!signal.aborted)guard=fn}
+ root.querySelector('.skip').onclick=e=>{e.preventDefault();root.querySelector('h1').focus()}
+ if(['notes','assignments','announcements','people','reports'].includes(id)){
+ let origin=null
+ ctx.host.addEventListener('touchstart',e=>{origin=window.scrollY===0?e.touches[0].clientY:null},{signal,passive:true})
+ ctx.host.addEventListener('touchend',e=>{if(origin!==null&&e.changedTouches[0].clientY-origin>110&&!dialog.open)route();origin=null},{signal,passive:true})
+ }
  function network(){
  const host=root.querySelector('#network')
  render(host,navigator.onLine?'':h`<div class="banner">You’re offline. Reconnect to refresh your records.${button('Retry','refresh')}</div>`)
@@ -40,11 +46,11 @@ function shell(ctx){
  for(const type of ['offline','online'])window.addEventListener(type,network,{signal})
  let notices=[]
  async function poll(){
- if(document.hidden||!navigator.onLine)return
+ if(document.hidden||!navigator.onLine)return new Error('Reconnect to check notifications.')
  try{notices=await api('/announcements')
  const dot=root.querySelector('.bell b'),n=notices.filter(x=>!x.seen).length
  dot.hidden=!n;dot.textContent=n;root.querySelector('[data-do=bell]').setAttribute('aria-label','Notifications, '+n+' unread')
- }catch(err){if(!signal.aborted)notices=null;return err}
+ }catch(err){return err}
  }
  const interval=setInterval(poll,60000)
  poll()
@@ -94,7 +100,7 @@ function shell(ctx){
  },{signal})
  let prefix=0
  document.addEventListener('keydown',e=>{
- if(dialog.open||e.target.matches('input,textarea,[contenteditable]'))return
+ if(document.querySelector("dialog[open]")||e.target.matches('input,textarea,[contenteditable]'))return
  const k=e.key.toLowerCase()
  if(k==='/'||k==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();palette();return}
  if(e.altKey||e.ctrlKey||e.metaKey)return

@@ -12,6 +12,9 @@ export function remember(value){
 export function logout(expired=false){
  if(expired)sessionStorage.setItem('return',location.hash)
  else sessionStorage.removeItem('return')
+ const current=session()?.user
+ if(current){sessionStorage.removeItem("chat."+current.id);sessionStorage.removeItem("recent."+current.id)}
+ sessionStorage.removeItem("person");sessionStorage.removeItem("scheduleClass")
  sessionStorage.removeItem(key)
  location.replace('app.html#login')
  window.dispatchEvent(new Event('signout'))

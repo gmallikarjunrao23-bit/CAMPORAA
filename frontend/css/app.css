@@ -148,3 +148,9 @@ tr:has(.check input:checked){background:var(--surface-2)}
 .welcome.stack{display:grid;justify-content:start;gap:8px}
 .welcome a:is(.outline,.primary){border-radius:12px;padding:10px 16px;background:#fff;color:#143890;font-weight:650}
 .welcome a.outline{background:#102f79;color:#fff;border:1px solid #95baff}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) .outlet{animation:pageIn 280ms cubic-bezier(.22,1,.36,1)}
+}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}}
+body:has(.shell){overscroll-behavior-y:contain}
+@media(prefers-contrast:more){.card,.outline,.box,button,input,textarea{outline:1px solid currentColor;outline-offset:-1px}:focus-visible{outline:3px solid var(--link)!important;outline-offset:3px}}

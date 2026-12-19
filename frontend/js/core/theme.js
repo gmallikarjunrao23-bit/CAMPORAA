@@ -26,7 +26,7 @@ export function theme(root, signal) {
         /* Storage may be unavailable in private browsing. */
       }
       if (
-        !document.startViewTransition ||
+        !document.startViewTransition || document.body.classList.contains("reduce") ||
         matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return apply(mode);

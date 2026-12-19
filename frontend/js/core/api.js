@@ -41,6 +41,7 @@ export async function api(path,{body,signal,file=false,progress}={}){
  }
  let data
  try{data=JSON.parse(file?await result.response.text():result.responseText)}catch{/* Non-JSON gateway error. */}
+ if(code===204)return {}
  if(code>=200&&code<300&&data!=null)return data
  if(token&&code===401&&session()?.token===token)logout(true)
  const error=new Error(data?.error||(!code?'Cannot reach the campus server. Check your connection.':'The server could not complete this request.'))
