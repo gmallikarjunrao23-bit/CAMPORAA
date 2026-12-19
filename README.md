@@ -2,9 +2,16 @@
 
 Your Campus. One Smart Platform.
 
-Stage 4 contains the public website and the component library. The product tour uses labelled examples and does not access student records. Login and registration are scheduled for Stage 5. No backend or credentials are needed here.
+This branch contains the public website, design library and student, lecturer and admin clients. It uses the existing Track A backend. The public walkthrough uses labelled examples. Signed-in screens request campus data.
 
 ## Run locally
+
+Download the stage-9 branch or clone it with Git.
+
+```sh
+git clone --branch stage-9 --single-branch https://github.com/gmallikarjunrao23-bit/CAMPORAA.git
+cd CAMPORAA
+```
 
 Use Python 3 from the project root.
 
@@ -18,14 +25,25 @@ Open [the homepage](http://localhost:3000/) or [the component library](http://lo
 
 - Use **Watch demo** for the guided walkthrough. Pause it or use the arrows to step through all seven modules.
 - Scroll through **How it works** or choose **See it** in any feature. The device screens use shared UI components with sample data located in the English dictionary.
-- Use **Get started** to explore student, lecturer and admin examples. The three-way theme control stores your preference locally.
+- Use **Get started** to register a student or **Log in** for an existing account. Staff accounts are created by the college. Forms write to the configured server. Use authorised test accounts for demonstrations. The three-way theme control stores your preference locally.
 - Use the pause button to turn off the scene and scroll effects. System reduced motion keeps navigation manual. A still version also works without WebGL or on devices reporting at most four CPU threads and 4 GB of memory.
 
 ## Hosting
 
 Serve the contents of `frontend/` over HTTPS. The canonical URL, Open Graph images, sitemap and robots file assume the GitHub Pages project path `https://gmallikarjunrao23-bit.github.io/CAMPORAA/`. Replace that base in `index.html`, `robots.txt` and `sitemap.xml` for a different host. A Git push alone does not enable Pages.
 
-Install metadata and icons are included. Offline caching and the service worker are scheduled for Stage 9. The app requires a connection to fetch uncached assets.
+On HTTPS or localhost, open the site online first. Use the installation option in a supporting browser. The service worker stores the offline recovery page. Campus records and sign-in require a connection.
+
+The default backend is in `frontend/js/core/config.js`. For a test server, set `window.CAMPORA_API_BASE` to its trusted HTTPS origin before the app module loads. Omit the trailing /api. Never put credentials in configuration.
+
+## Project guide
+
+- [Architecture](docs/ARCHITECTURE.md) covers loading, routes and data flow.
+- [Design system](docs/DESIGN_SYSTEM.md) describes themes and contrast.
+- [API](docs/API.md) lists supported endpoints and missing capabilities.
+- [Security](docs/SECURITY.md) covers session and file handling.
+- [Viva guide](docs/VIVA_GUIDE.md) has a two-minute demonstration and 15 practice questions.
+- [Release checks](docs/RELEASE.md) records measured results and open checks.
 
 ## Dependencies and fallback
 
