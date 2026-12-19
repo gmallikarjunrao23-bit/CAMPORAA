@@ -135,3 +135,8 @@ mark{color:var(--text);background:var(--status-pending-5)}
 @media(max-width:1130px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.columns,.week{grid-template-columns:1fr}.week .card:not(.selectedDay){display:none}.dayTabs{display:block}.stat{flex-direction:column;align-items:start;gap:8px}.tiles{gap:10px}.tiles .card{padding:14px}.welcome{flex-wrap:wrap}.welcome .gauge{width:96px}.welcome .gauge strong{font-size:19px}.tiles h3{font-size:16px}.tiles .gauge{width:86px}.tiles .gauge strong{font-size:15px}.tiles .outline{padding:0 6px;font-size:12px}.heat{overflow-x:auto;grid-auto-columns:minmax(44px,1fr);padding:4px}.heat button{min-height:44px}.dateModal{padding:3px;width:min(100vw,340px);max-width:100vw}}
 @media(max-width:639px){.tableWrap table,.tableWrap tbody,.tableWrap tr{display:block}.tableWrap td{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.tableWrap td:before{content:attr(data-label);color:var(--text-muted)}.tableWrap thead tr{display:flex;flex-wrap:wrap}.tableWrap th:not(:has(button,input)){display:none}.tableWrap tr{margin-bottom:14px;border:1px solid var(--border);border-radius:12px;padding:4px}.tableWrap thead tr:not(:has(button,input)){display:none}}
+.register{position:sticky;bottom:0;background:var(--surface-1);padding-block:16px}
+[data-person]{touch-action:pan-y}
+[data-person] [aria-pressed=true]{background:var(--primary);color:#fff}
+[data-person] [data-act=no][aria-pressed=true]{background:#b42338}
+@media(max-width:760px){.register{bottom:calc(68px + env(safe-area-inset-bottom))}}
