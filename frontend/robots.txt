@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gmallikarjunrao23-bit.github.io/CAMPORAA/sitemap.xml

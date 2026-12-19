@@ -32,7 +32,7 @@ function stamp(T,svg){
 }
 async function start(root,signal){
  const canvas=root.querySelector('canvas')
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:matchMedia('(pointer:coarse)').matches})
  if(!gl)return
  const T=await import('../../vendor/three@0.174.0/three.module.min.js')
  if(signal.aborted)return
@@ -75,7 +75,7 @@ async function start(root,signal){
  const stars=new T.Points(points,new T.ShaderMaterial({uniforms:{time,dark},transparent:true,depthWrite:false,vertexShader:`uniform float time;varying float a;void main(){a=.5+.5*sin(time+position.x*24.);gl_PointSize=1.+a*1.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float dark;varying float a;void main(){gl_FragColor=vec4(mix(vec3(.12,.43,1.),vec3(.84,.95,1.),dark),a*(.28+dark*.43));}`}))
  scene.add(stars)
  const pointer=new T.Vector2(9,9),ray=new T.Raycaster(),look=new T.Vector2()
- let visible=false,lost=false,frame=0,last=0,total=0,count=0,level=2,stable=0,rendered=0,hover=null,scroll=0
+ let visible=false,frame=0,last=0,total=0,count=0,level=2,stable=0,rendered=0,hover=null,scroll=0
  const theme=new MutationObserver(light)
  function light(){dark.value=Number(document.documentElement.dataset.theme==='dark');ambient.intensity=dark.value?.9:1.65;rim.intensity=dark.value?6:3}
  light();theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
@@ -127,7 +127,7 @@ async function start(root,signal){
  }
  function sync(){
  cancelAnimationFrame(frame);last=total=count=0
- const run=visible&&!document.hidden&&!lost&&!signal.aborted
+ const run=visible&&!document.hidden&&!signal.aborted
  root.dataset.running=run
  if(run)frame=requestAnimationFrame(tick)
  }
@@ -141,8 +141,6 @@ async function start(root,signal){
  },{signal})
  root.addEventListener('pointerleave',()=>pointer.set(9,9),{signal})
  if(matchMedia('(pointer:coarse)').matches)window.addEventListener('deviceorientation',e=>{if(e.gamma!=null)pointer.set(Math.sin(e.gamma*.02),Math.sin(e.beta*.02))},{signal})
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;root.classList.remove('live');sync()},{signal})
- canvas.addEventListener('webglcontextrestored',()=>{lost=false;rendered=0;resize();sync()},{signal})
  signal.addEventListener('abort',()=>{
  sync();observer.disconnect();sizes.disconnect();theme.disconnect();root.classList.remove('live')
  for(const m of tiles)m.userData.texture.dispose()
@@ -159,12 +157,36 @@ export function scene(root,signal){
  if(reduce.matches||signal.aborted||(navigator.hardwareConcurrency<=4&&navigator.deviceMemory<=4))return
  controller=new AbortController()
  const local=controller.signal
+ function schedule(){
  const timer=setTimeout(()=>{
- const launch=()=>{if(!local.aborted)start(root,local).catch(()=>root.classList.remove('live'))}
+ const launch=()=>{
+ if(local.aborted)return
+ const previous=root.querySelector('canvas')
+ const canvas=previous.cloneNode(false)
+ previous.replaceWith(canvas)
+ const resources=new AbortController()
+ local.addEventListener('abort',()=>resources.abort(),{once:true})
+ // Dispose while the old context is lost. No GL handles may cross contexts.
+ canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault()
+ resources.abort()
+ root.classList.remove('live')
+ },{once:true,signal:local})
+ canvas.addEventListener('webglcontextrestored',reset,{once:true,signal:local})
+ start(root,resources.signal).catch(()=>{resources.abort();root.classList.remove('live')})
+ }
  if(window.requestIdleCallback)window.requestIdleCallback(launch,{timeout:1500})
  else launch()
  },850)
  local.addEventListener('abort',()=>clearTimeout(timer))
+ }
+ // On phones the illustration may be mostly below the fold.
+ const required=matchMedia('(max-width:600px)').matches?.95:.6
+ const gate=new IntersectionObserver(([entry])=>{
+ if(entry.intersectionRatio>=required){gate.disconnect();schedule()}
+ },{threshold:[0,required]})
+ gate.observe(root)
+ local.addEventListener('abort',()=>gate.disconnect())
  }
  reduce.addEventListener('change',reset,{signal});signal.addEventListener('abort',reset);reset()
 }

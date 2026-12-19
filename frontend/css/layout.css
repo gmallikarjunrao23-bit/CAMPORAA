@@ -149,7 +149,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: url(/assets/illustrations/stack.svg) right center/auto 100%
+    background: url(../assets/illustrations/stack.svg) right center/auto 100%
       no-repeat;
     z-index: -1;
   }

@@ -1,6 +1,6 @@
 import {showStep} from './mockups.js'
 import {tilt,magnetic,counter} from '../core/motion.js'
-import {sections,modules} from './hero.js'
+import {sections} from './hero.js'
 
 let scripts
 function library(file){
@@ -80,6 +80,8 @@ export function scrolling(root,signal){
  gsap.registerPlugin(ScrollTrigger)
  lenis=new Lenis({lerp:.14,autoRaf:true,prevent:()=>!!root.querySelector('dialog[open]')})
  lenis.on('scroll',ScrollTrigger.update)
+ const anchor=[...root.querySelectorAll('#features,#numbers,#rolesLink,#faq,#start')].find(el=>el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight)
+ const before=anchor?.getBoundingClientRect().top
  const ctx=gsap.context(()=>{
  const tl=gsap.timeline({scrollTrigger:{trigger:story,pin:true,scrub:.6,start:'top top',end:()=>'+='+Math.max(2100,innerHeight*3.5),invalidateOnRefresh:true},onUpdate:()=>change(Math.round(tl.progress()*6))})
  tl.fromTo(rig,{rotationY:-18,xPercent:-2},{rotationY:18,xPercent:2,duration:1,ease:'none'})
@@ -88,11 +90,23 @@ export function scrolling(root,signal){
  .fromTo('.route',{scaleX:0},{scaleX:1}).to('.pain',{opacity:.35,y:-12},0).fromTo('#problem h2',{opacity:0,y:18},{opacity:1,y:0},.1)
  },root)
  releases.push(()=>{ctx.revert();trigger=null;lenis.destroy();lenis=null})
- if(location.hash==='#how')go(trigger.start+current/6*(trigger.end-trigger.start))
+ lenis.resize()
+ if(anchor)go(scrollY+anchor.getBoundingClientRect().top-before)
+ else if(location.hash==='#how')go(trigger.start+current/6*(trigger.end-trigger.start))
  }catch{ /* Arrow navigation remains available without the libraries. */ }
  }
  media.addEventListener('change',refresh,{signal})
  root.addEventListener('motion',refresh,{signal})
- const delay=setTimeout(refresh,500)
- signal.addEventListener('abort',()=>{token++;clearTimeout(delay);cancelAnimationFrame(frame);dispose()})
+ // Set up scroll effects at the first intent to navigate, keeping first paint light.
+ let started=false
+ function activate(){
+ if(started)return
+ started=true
+ refresh()
+ }
+ for(const event of ['wheel','touchstart','keydown','pointerdown','scroll']){
+ window.addEventListener(event,activate,{once:true,passive:true,signal})
+ }
+ if(location.hash||scrollY)activate()
+ signal.addEventListener('abort',()=>{token++;cancelAnimationFrame(frame);dispose()})
 }

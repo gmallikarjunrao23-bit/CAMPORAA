@@ -6,7 +6,7 @@ Work on the current `stage-N` branch. Keep commits focused and exclude local dat
 python3 -m http.server 3000 --directory frontend
 ```
 
-Open `http://localhost:3000/design/`. The root entry is a temporary link to the library during Stage 1.
+Open `http://localhost:3000/design/`. The root entry serves the public landing page.
 
 ## Component conventions
 
