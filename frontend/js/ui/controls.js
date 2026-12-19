@@ -15,7 +15,7 @@ export function badge(key) {
 }
 /** Render a themed toggle group. */
 export function modes() {
-  return h`<div class="modes" role="group" aria-label="${t("themeMode")}">${["light", "dark", "system"].map((key, n) => h`<button class="tool" data-mode-choice="${key}" aria-label="${t(key)}" data-tip="${t(key)}">${i(["sun", "moon", "monitor"][n], 18)}</button>`)}</div>`;
+  return h`<div class="modes" role="group" aria-label="${t("themeMode")}">${["light", "dark", "system"].map((key, n) => h`<button class="tool" data-mode-choice="${key}" aria-pressed="${document.documentElement.dataset.mode === key}" aria-label="${t(key)}" data-tip="${t(key)}">${i(["sun", "moon", "monitor"][n], 18)}</button>`)}</div>`;
 }
 /** Render a choice using the native keyboard model. */
 export function choice(type, key, checked = false, group = "") {

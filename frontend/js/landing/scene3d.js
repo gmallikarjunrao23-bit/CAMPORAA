@@ -292,7 +292,11 @@ async function start(root, signal) {
   function sync() {
     cancelAnimationFrame(frame);
     last = total = count = 0;
-    const run = visible && !document.hidden && !signal.aborted;
+    const run =
+      visible &&
+      !document.hidden &&
+      !signal.aborted &&
+      !document.querySelector("#preview[open]");
     root.dataset.running = run;
     if (run) frame = requestAnimationFrame(tick);
   }
@@ -301,6 +305,12 @@ async function start(root, signal) {
     sync();
   });
   observer.observe(root);
+  const preview = document.querySelector("#preview");
+  if (preview) {
+    const watch = new MutationObserver(sync);
+    watch.observe(preview, { attributes: true, attributeFilter: ["open"] });
+    signal.addEventListener("abort", () => watch.disconnect(), { once: true });
+  }
   document.addEventListener("visibilitychange", sync, { signal });
   window.addEventListener(
     "scroll",

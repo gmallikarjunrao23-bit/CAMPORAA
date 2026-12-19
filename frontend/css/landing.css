@@ -1673,9 +1673,39 @@ main:focus {
     backdrop-filter: none;
     background: var(--surface-1);
   }
-  body:has(#preview[open]) *:not(dialog, dialog *) {
+  body:has(#preview[open]) :is(.belt > div, .float, .sat div) {
     animation-play-state: paused;
   }
 }
-.loginLink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:550}
-@media(max-width:960px){.actions .loginLink{display:none}}
+.loginLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 550;
+}
+@media (max-width: 960px) {
+  .actions .loginLink {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  #preview .screen {
+    contain: layout paint;
+  }
+  #preview .panel {
+    box-shadow: none;
+  }
+  #preview[open] {
+    animation: none;
+  }
+}
+#preview .panel[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .core {
+    filter: drop-shadow(-4px 4px 0 #5689ee);
+  }
+}

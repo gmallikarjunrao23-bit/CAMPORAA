@@ -99,7 +99,11 @@ export function scrolling(root, signal) {
           story
             .querySelector('[data-step-link="' + step + '"]')
             .focus({ preventScroll: true });
-      } else if (b.hash && b.pathname===location.pathname && b.hash !== "#content") {
+      } else if (
+        b.hash &&
+        b.pathname === location.pathname &&
+        b.hash !== "#content"
+      ) {
         const section = find(b.hash);
         if (!section) return;
         e.preventDefault();

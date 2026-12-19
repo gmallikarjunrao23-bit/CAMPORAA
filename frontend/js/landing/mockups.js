@@ -80,7 +80,14 @@ export function previews(root, signal) {
   let step = 0,
     timer;
   function display() {
-    render(body.querySelector(".screen"), panel(step));
+    const screen = body.querySelector(".screen");
+    const panels = screen.children;
+    if (!panels.length)
+      render(
+        screen,
+        modules.map((_, n) => panel(n)),
+      );
+    for (const node of panels) node.hidden = Number(node.dataset.step) !== step;
     body.querySelector("output").textContent = step + 1 + " / 7";
   }
   function playback(play) {
@@ -111,17 +118,17 @@ export function previews(root, signal) {
       if ("role" in d) role(+d.role);
       if ("close" in d) dialog.close();
       if ("tour" in d) {
-dialog.querySelector('h2').textContent=t('demoTitle')
-render(body,h`<div class="screen animate"></div><div class="row">${controls()}<button class="round" data-play></button></div>`,
+        dialog.querySelector("h2").textContent = t("demoTitle");
+        render(
+          body,
+          h`<div class="screen animate"></div><div class="row">${controls()}<button class="round" data-play></button></div>`,
         );
-        {
-          step = 0;
-          display();
-          playback(
-            !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-              !document.body.classList.contains("paused"),
-          );
-        }
+        step = 0;
+        display();
+        playback(
+          !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            !document.body.classList.contains("paused"),
+        );
         dialog.showModal();
       }
       if ("play" in d) playback(!timer);

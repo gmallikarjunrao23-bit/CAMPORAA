@@ -66,7 +66,7 @@ export function hero() {
      h`<g transform="rotate(${angle} 350 350)"><ellipse cx="350" cy="350" rx="${rx}" ry="${ry}" stroke-dasharray="${n === 2 ? "4 6" : "none"}"/><circle cx="${350 - rx}" cy="350" r="5"/><circle cx="${350 + rx}" cy="350" r="4"/></g>`,
  )}
  </svg>
- <div class="fallback"><img class="core" src="assets/3d/core.svg" width="600" height="600" alt="">
+ <div class="fallback"><img class="core" fetchpriority="high" src="assets/3d/core.svg" width="600" height="600" alt="">
  ${coords.map(([x, y], n) => h`<div class="sat" data-x="${x}" data-y="${y}" style="left:${x}%;top:${y}%;--turn:${n % 2 ? 10 : -10}deg;--d:-${n}s"><div>${i(icons[n], 32)}</div><span>${modules[n][0]}</span></div>`)}</div>
  <canvas aria-hidden="true"></canvas>
  <div class="float attendance">${gauge(86)}<div><small>${t("attendance")}</small><strong>86%</strong></div></div>
