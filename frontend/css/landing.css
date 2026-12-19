@@ -1673,9 +1673,6 @@ main:focus {
     backdrop-filter: none;
     background: var(--surface-1);
   }
-  body:has(#preview[open]) :is(.belt > div, .float, .sat div) {
-    animation-play-state: paused;
-  }
 }
 .loginLink {
   display: inline-flex;
@@ -1701,11 +1698,24 @@ main:focus {
     animation: none;
   }
 }
-#preview .panel[hidden] {
-  display: none;
-}
 @media (pointer: coarse) {
   .core {
     filter: drop-shadow(-4px 4px 0 #5689ee);
+  }
+}
+@media (pointer: coarse) {
+  .scene:after {
+    inset: 22%;
+    background: radial-gradient(circle, #1849d8, transparent 70%);
+    filter: none;
+  }
+  .orbits circle {
+    filter: none;
+  }
+  #home {
+    contain: layout paint;
+  }
+  #preview {
+    contain: layout paint;
   }
 }

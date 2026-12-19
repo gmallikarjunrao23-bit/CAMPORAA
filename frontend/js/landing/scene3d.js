@@ -307,9 +307,22 @@ async function start(root, signal) {
   observer.observe(root);
   const preview = document.querySelector("#preview");
   if (preview) {
-    const watch = new MutationObserver(sync);
+    // Let the browser paint the restored page before GPU setup or resumption.
+    let resume;
+    const watch = new MutationObserver(() => {
+      clearTimeout(resume);
+      if (preview.open) sync();
+      else resume = setTimeout(sync, 280);
+    });
     watch.observe(preview, { attributes: true, attributeFilter: ["open"] });
-    signal.addEventListener("abort", () => watch.disconnect(), { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        watch.disconnect();
+        clearTimeout(resume);
+      },
+      { once: true },
+    );
   }
   document.addEventListener("visibilitychange", sync, { signal });
   window.addEventListener(

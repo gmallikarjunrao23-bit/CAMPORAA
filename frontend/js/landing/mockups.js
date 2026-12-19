@@ -80,14 +80,7 @@ export function previews(root, signal) {
   let step = 0,
     timer;
   function display() {
-    const screen = body.querySelector(".screen");
-    const panels = screen.children;
-    if (!panels.length)
-      render(
-        screen,
-        modules.map((_, n) => panel(n)),
-      );
-    for (const node of panels) node.hidden = Number(node.dataset.step) !== step;
+    render(body.querySelector(".screen"), panel(step));
     body.querySelector("output").textContent = step + 1 + " / 7";
   }
   function playback(play) {
