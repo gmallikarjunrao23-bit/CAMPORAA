@@ -74,7 +74,7 @@ export function mount({ root }) {
     attributes: true,
     attributeFilter: ["data-theme", "data-mode"],
   });
-  const stop = ring(root.querySelector(".attendance .draw"), 86);
+  const stop = ring(root.querySelector(".attendance .draw"), 82);
   let visuals = new AbortController();
   const art = root.querySelector(".scene"),
     pause = root.querySelector(".pause");

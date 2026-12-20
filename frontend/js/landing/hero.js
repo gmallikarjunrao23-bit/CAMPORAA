@@ -37,14 +37,15 @@ export function hero() {
   const links = ["features", "how", "rolesLink", "faq"].map(
     (k) => h`<a href="#${k}">${t(k)}</a>`,
   );
+  // Marketing examples only. No student data is loaded on this page.
   const coords = [
-    [23, 21],
-    [88, 46],
-    [11, 49],
-    [76, 81],
-    [48, 10],
-    [46, 90],
-    [89, 66],
+    [26, 18],
+    [88, 38],
+    [10, 49],
+    [86, 71],
+    [48, 9],
+    [49, 90],
+    [90, 55],
   ];
   return h`<a class="skip" href="#content">${t("skip")}</a>
  <header><div class="wrap nav">${brand()}<nav aria-label="${t("navigation")}">${links}</nav><div class="actions">${toggle()}<a class="loginLink" href="app.html#login">${t("login")}</a><a class="cta magnetic" href="app.html#register">${t("begin")}${i("arrow", 18)}</a><button class="hamb" aria-expanded="false" aria-label="${t("open")}" title="${t("open")}">${i("menu")}</button></div></div><nav hidden class="mobile">${links}<a class="loginLink" href="app.html#login">${t("login")}</a></nav></header>
@@ -55,7 +56,7 @@ export function hero() {
  <div class="ctas"><a class="cta magnetic" href="app.html#register">${t("begin")}${i("arrow", 20)}</a><button class="watch" data-tour>${i("play", 22)}${t("tour")}</button></div>
  <div class="trust">${i("cap", 20)}${t("built")}</div></div>
  <div class="scene" role="img" aria-label="${t("sampleLabel")}">
- <svg class="orbits" viewBox="0 0 700 700" aria-hidden="true">
+ <div class="aurora"></div><svg class="orbits" viewBox="0 0 700 700" aria-hidden="true">
  ${[
    [326, 175, -28],
    [303, 222, 32],
@@ -66,10 +67,12 @@ export function hero() {
      h`<g transform="rotate(${angle} 350 350)"><ellipse cx="350" cy="350" rx="${rx}" ry="${ry}" stroke-dasharray="${n === 2 ? "4 6" : "none"}"/><circle cx="${350 - rx}" cy="350" r="5"/><circle cx="${350 + rx}" cy="350" r="4"/></g>`,
  )}
  </svg>
- <div class="fallback"><img class="core" fetchpriority="high" src="assets/3d/core.svg" width="600" height="600" alt="">
+ <div class="fallback"><img class="core" fetchpriority="high" src="assets/3d/campus.webp" srcset="assets/3d/campus-small.webp 640w, assets/3d/campus.webp 1500w" sizes="(max-width: 600px) 87vw, 50vw" width="600" height="600" alt="">
  ${coords.map(([x, y], n) => h`<div class="sat" data-x="${x}" data-y="${y}" style="left:${x}%;top:${y}%;--turn:${n % 2 ? 10 : -10}deg;--d:-${n}s"><div>${i(icons[n], 32)}</div><span>${modules[n][0]}</span></div>`)}</div>
  <canvas aria-hidden="true"></canvas>
- <div class="float attendance">${gauge(86)}<div><small>${t("attendance")}</small><strong>86%</strong></div></div>
+ <div class="float attendance">${gauge(82)}<div><small>${t("attendance")}</small><strong>82%</strong></div></div>
+ <div class="float bulletin">${i("broadcast",18)}<strong>${t("newNotice")}</strong></div>
+ <div class="float tutor">${i("spark",18)}<strong>${t("app.study.assistant")}</strong><span><b></b><b></b><b></b></span></div>
  <div class="float upcoming"><span>${i("calendar", 22)}</span><div><small>${t("nextClass")} <b>${t("soon")}</b></small><strong>${t("className")}</strong></div></div>
  </div></div>
  <a class="cue" href="#problem"><span></span>${t("scroll")}</a><button class="pause" title="${t("motionStop")}" aria-label="${t("motionStop")}">${i("pause", 16)}</button>

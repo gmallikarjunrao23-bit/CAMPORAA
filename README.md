@@ -6,10 +6,10 @@ This branch contains the public website, design library and student, lecturer an
 
 ## Run locally
 
-Download the upgrade-pass-1 branch or clone it with Git.
+Download the stage-9 branch or clone it with Git.
 
 ```sh
-git clone --branch upgrade-pass-1 --single-branch https://github.com/gmallikarjunrao23-bit/CAMPORAA.git
+git clone --branch stage-9 --single-branch https://github.com/gmallikarjunrao23-bit/CAMPORAA.git
 cd CAMPORAA
 ```
 
