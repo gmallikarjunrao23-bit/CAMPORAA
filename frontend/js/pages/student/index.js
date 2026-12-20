@@ -1,3 +1,4 @@
+import { series, depth } from "./pulse.js";
 import { t as translate } from "../../i18n/en.js";
 import { h, i, render, toast, empty, send, submit } from "../../ui/app.js";
 import { badge } from "../../ui/controls.js";
@@ -47,6 +48,7 @@ async function dashboard(ctx) {
     waiting = tasks
       .filter(pending)
       .sort((a, b) => cutoff(a.deadline) - cutoff(b.deadline));
+  let release;
   function draw() {
     const now = new Date(),
       hour = now.getHours(),
@@ -63,21 +65,27 @@ async function dashboard(ctx) {
         hour * 60 -
         now.getMinutes()
       : 0;
+    const graphs = series(now, att.history, waiting, notices, week);
+    release?.();
     render(
       host,
       h`<section class="welcome"><div><div class="caption">${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</div><h2>${translate("app.good")} ${hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, ${user.name.split(" ")[0]}</h2><p>${plan(p, t)}</p><a href="#attendance">${translate("app.view.details")} ${i("arrow", 16)}</a></div>${ringStat(p, t)}</section>
- <div class="tiles">${stat(translate("app.attendance"), t ? percent(p, t) + "%" : "—", "tasks", "attendance")}${stat(translate("app.pending.tasks"), waiting.length, "file", "assignments")}${stat(translate("app.unread.notices"), notices.filter((x) => !x.seen).length, "bell", "announcements")}${stat(translate("app.next.class"), next ? mins + " min" : translate("app.none.today"), "clock", "timetable")}</div>
+ <div class="tiles">${stat(translate("app.attendance"), t ? percent(p, t) + "%" : "—", "tasks", "attendance", graphs[0])}${stat(translate("app.pending.tasks"), waiting.length, "file", "assignments", graphs[1])}${stat(translate("app.unread.notices"), notices.filter((x) => !x.seen).length, "bell", "announcements", graphs[2])}${stat(translate("app.next.class"), next ? mins + " min" : translate("app.none.today"), "clock", "timetable", graphs[3])}</div>
  <div class="columns"><section class="card">${title(translate("app.today.s.classes"), h`<a href="#timetable">${translate("app.full.week")}</a>`)}${schedule(today)}</section>
  <section class="card">${title(translate("app.due.soon"), h`<a href="#assignments">${translate("app.view.all")}</a>`)}${waiting.length ? waiting.slice(0, 4).map((a) => line(a.title, h`<span class="badge ${status(a)}">${countdown(a.deadline)}</span>`)) : h`<p>${translate("app.nothing.due.enjoy.it")}</p>`}</section></div>
  <div class="card">${title(translate("app.latest.announcements"), h`<a href="#announcements">${translate("app.read.all")}</a>`)}${notices.length ? notices.slice(0, 3).map((n) => line(n.title, fmt(n.created))) : translate("app.no.announcements.yet")}</div>
  <div class="row quick"><a href="#ai">${i("spark")} ${translate("app.ask.ai")}</a><a href="#notes">${i("folder")} ${translate("app.open.notes")}</a><a href="#assignments">${i("upload")} ${translate("app.submit.assignment")}</a></div>`,
     );
+    release = depth(host, !release);
   }
   draw();
   const timer = setInterval(() => {
     if (!host.contains(document.activeElement)) draw();
   }, 60000);
-  return () => clearInterval(timer);
+  return () => {
+    clearInterval(timer);
+    release?.();
+  };
 }
 function highlight(text, q) {
   const n = text.toLowerCase().indexOf(q.toLowerCase());
@@ -170,7 +178,7 @@ async function assignments(ctx) {
         "tab",
       )}
  <p>${translate("app.late.submissions.and.replacements.are.subject.to.college.policy.the.server.confirms.acceptance")}</p>
- ${list.length ? list.map((a) => h`<section class="card stack"><div class="between"><h2>${a.title}</h2>${badge(status(a))}</div><small>${a.subject} · Due ${a.deadline} · ${countdown(a.deadline)}</small><details><summary>${translate("app.instructions")}</summary><p class="prose">${a.details}</p></details><ol class="timeline"><li>${translate("app.assigned")}</li><li>${a.submitted ? translate("app.submitted.2") + a.submitted : translate("app.awaiting.submission")}</li></ol>${act("submit", a.submitted ? translate("app.resubmit") : translate("app.submit.assignment"), a.id, "primary", "upload")}</section>`) : empty(translate("app.no.assignments.in.this.group"))}`,
+ ${list.length ? list.map((a) => h`<section class="card stack"><div class="between"><h2>${a.title}</h2>${badge(status(a))}</div><small>${a.subject} · Due ${a.deadline}</small><span class="badge ${status(a)}">${countdown(a.deadline)}</span><details><summary>${translate("app.instructions")}</summary><p class="prose">${a.details}</p></details><ol class="timeline"><li>${translate("app.assigned")}</li><li>${a.submitted ? translate("app.submitted.2") + a.submitted : translate("app.awaiting.submission")}</li></ol>${act("submit", a.submitted ? translate("app.resubmit") : translate("app.submit.assignment"), a.id, "primary", "upload")}</section>`) : empty(translate("app.no.assignments.in.this.group"))}`,
     );
   }
   draw();
@@ -197,7 +205,9 @@ async function assignments(ctx) {
             });
           });
           ctx.refresh();
-          toast(translate("app.assignment.submitted"));
+          toast(
+            h`<span class="delivered">${i("check", 18)}${translate("app.assignment.submitted")}</span>`,
+          );
         },
       );
       const upload = attach(form);
@@ -217,7 +227,7 @@ function ai(ctx) {
   ];
   render(
     host,
-    h`<div class="chat card stack"><div class="between"><small>AI can make mistakes. Check answers against your notes.</small>${act("clear", translate("app.clear.chat"))}</div><div class="thread stack" role="log"></div><div class="row suggestions">${prompts.map((x, n) => act("prompt", x, n))}</div><form novalidate class="stack">${textArea(translate("app.your.question"), "question", 1000)}${send(translate("app.ask.ai"))}</form></div>`,
+    h`<div class="chat card stack"><div class="between"><small>${translate("pulse.disclaimer")}</small>${act("clear", translate("app.clear.chat"))}</div><div class="thread stack" role="log"></div><div class="row suggestions">${prompts.map((x, n) => act("prompt", x, n))}</div><form novalidate class="stack">${textArea(translate("app.your.question"), "question", 1000)}${send(translate("app.ask.ai"))}</form></div>`,
   );
   const thread = host.querySelector(".thread"),
     form = host.querySelector("form"),
@@ -243,6 +253,8 @@ function ai(ctx) {
         );
       last = question.trim();
       const progress = document.createElement("p");
+      progress.setAttribute("role", "status");
+      progress.className = "thinking";
       progress.textContent = translate("app.thinking");
       thread.append(progress);
       thread.scrollTop = thread.scrollHeight;
@@ -255,7 +267,13 @@ function ai(ctx) {
             translate("app.too.many.questions.wait.a.minute.and.try.again"),
           );
         if (err.status === 503)
-          throw new Error("AI unavailable. " + err.message);
+          throw new Error(
+            translate(
+              /not configured|no api key/i.test(err.message)
+                ? "pulse.disabled"
+                : "pulse.trouble",
+            ),
+          );
         throw err;
       } finally {
         progress.remove();

@@ -39,8 +39,8 @@ export const title = (name, action = "") =>
   h`<div class="between"><h2>${name}</h2>${action}</div>`;
 export const line = (left, right = "") =>
   h`<div class="line"><span>${left}</span>${right}</div>`;
-export const stat = (label, value, glyph, href) =>
-  h`<a class="card stat" href="#${href}"><span class="tile">${i(glyph)}</span><span><small>${label}</small><strong>${value}</strong></span></a>`;
+export const stat = (label, value, glyph, href, graph = "") =>
+  h`<a class="card stat" href="#${href}"><span class="tile">${i(glyph)}</span><span><small>${label}</small><strong>${value}</strong></span>${graph}</a>`;
 export const search = (placeholder = translate("app.search")) =>
   h`<label class="box">${i("search")}<input type="search" placeholder="${placeholder}" aria-label="${placeholder}"></label>`;
 export const textArea = (label, name, limit = 4000) =>
