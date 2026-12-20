@@ -22,6 +22,8 @@ import {
   line,
   stat,
   table,
+  search,
+  ordering,
   textArea,
   title,
 } from "../shared/tools.js";
@@ -88,6 +90,7 @@ async function assignments(ctx) {
     host,
     h`${title(translate("app.class.work"), subjects.length ? act("create", translate("app.new.assignment"), "", "primary", "plus") : "")}${work.length ? work.map((a) => h`<section class="card stack">${title(a.title, act("review", translate("app.review"), a.id))}<small>${a.subject} · Due ${a.deadline.replace("T", " ")}</small><p class="prose">${a.details}</p><div data-review="${a.id}">${translate("app.checking.submissions")}</div></section>`) : empty(translate("app.no.assignments.yet"))}`,
   );
+  const states = new Map();
   function review(id, filter = -1) {
     const rows = lists.get(id),
       due = cutoff(work.find((a) => a.id == id).deadline);
@@ -101,37 +104,59 @@ async function assignments(ctx) {
       translate("app.all"),
       translate("app.submitted"),
       translate("app.late"),
+      translate("app.pending"),
     ];
-    const visible = rows.filter(
-      (r) => filter <= 0 || status(r) === labels[filter],
-    );
+    const area = host.querySelector('[data-review="' + id + '"]');
+    const submitted = rows.filter((r) => r.submitted).length;
+    const summary = h`<div class="submissionCount"><progress aria-label="${translate("app.submitted")}" max="${rows.length || 1}" value="${submitted}"></progress><small>${submitted} / ${rows.length} ${translate("app.submitted")}</small></div>`;
+    if (filter < 0) {
+      if (!states.has(id)) render(area, summary);
+      return;
+    }
+    const sort =
+      states.get(id)?.sort ??
+      ordering([(r) => r.name, status, (r) => r.submitted || null]);
+    const query = area.querySelector("input")?.value || "";
     render(
-      host.querySelector('[data-review="' + id + '"]'),
-      h`<small>${rows.filter((x) => x.submitted).length} submitted</small>${
-        filter < 0
-          ? ""
-          : h`<div class="stack">${chips(labels, filter, "filter")}${
-              visible.length
-                ? table(
-                    [
-                      translate("app.student"),
-                      translate("app.status"),
-                      translate("app.submitted"),
-                      translate("app.file"),
-                    ],
-                    visible.map((r) => [
-                      r.name,
-                      status(r),
-                      typeof r.submitted === "string" ? r.submitted : "—",
-                      r.submitted
-                        ? act("file", translate("app.download"), r.id)
-                        : "—",
-                    ]),
-                  )
-                : h`<p>${translate("app.no.matching.students")}</p>`
-            }</div>`
-      }`,
+      area,
+      h`${summary}<div class="stack">${chips(labels, filter, "filter")}${search(translate("app.filter.by.student"))}<div class="submissionRows" aria-live="polite"></div></div>`,
     );
+    const input = area.querySelector("input");
+    input.value = query;
+    function paint() {
+      const visible = sort.apply(
+        rows.filter(
+          (r) =>
+            (!filter || status(r) === labels[filter]) &&
+            r.name.toLowerCase().includes(input.value.trim().toLowerCase()),
+        ),
+      );
+      render(
+        area.querySelector(".submissionRows"),
+        visible.length
+          ? table(
+              [
+                translate("app.student"),
+                translate("app.status"),
+                translate("app.submitted"),
+                translate("app.file"),
+              ],
+              visible.map((r) => [
+                r.name,
+                status(r),
+                typeof r.submitted === "string" ? r.submitted : "—",
+                r.submitted
+                  ? act("file", translate("app.download"), r.id)
+                  : "—",
+              ]),
+              sort,
+            )
+          : h`<p>${translate("app.no.matching.students")}</p>`,
+      );
+    }
+    input.oninput = paint;
+    states.set(id, { paint, sort });
+    paint();
   }
   async function load(id) {
     const rows = await api("/assignments/" + id + "/submissions");
@@ -139,10 +164,21 @@ async function assignments(ctx) {
   }
   actions(ctx, {
     review: async (id) => {
-      if (!lists.has(id)) await load(id);
+      await load(id);
       review(id, 0);
     },
-    filter: (n, b) => review(b.closest("[data-review]").dataset.review, +n),
+    filter: (n, b) => {
+      const area = b.closest("[data-review]");
+      review(area.dataset.review, +n);
+      area.querySelectorAll("[data-act=filter]")[+n].focus();
+    },
+    column: (n, b) => {
+      const area = b.closest("[data-review]");
+      const { paint, sort } = states.get(area.dataset.review);
+      sort.change(+n);
+      paint();
+      area.querySelectorAll("[data-act=column]")[+n].focus();
+    },
     file: (id, b) => download(ctx, "/submissions/" + id + "/file", b),
     create: () =>
       editor(

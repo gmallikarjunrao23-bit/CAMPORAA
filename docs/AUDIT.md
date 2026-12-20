@@ -35,3 +35,11 @@ Production role logins were not attempted because the four E2E variables were un
 | Updated Caddy | 99 | 100 | 100 | 100 | 2.1 s | 0 | 60 ms | 137 KiB |
 
 Single homepage samples with different compression and servers. These are lab observations, not production measurements.
+
+## Upgrade release · Passes 2–4
+
+- Mobile Lighthouse on the local Caddy image scored 97 performance, 100 accessibility, 100 best practices and 100 SEO. LCP was 2.4 s, CLS 0, TBT 110 ms and transfer 168 KiB. The first run scored 66 under concurrent browser tests. The rerun used a 30 KiB mobile campus still and an idle test machine. The difference cannot be attributed to image size alone.
+- Chromium rendered the instanced campus, restored after simulated WebGL loss, paused off-screen and removed the canvas on page hide. Clicking the Attendance satellite focused its matching feature. The reduced-motion path displayed the campus still.
+- At 1024 × 860 in software WebGL, sampled every 30 seconds after warm-up, geometry/texture/program counts stayed at 12/11/11 and DOM elements at 551 for five minutes. Post-GC heap went from 5,279,220 to 5,508,564 bytes. The sampled frame counter advanced by 690 in 300 s under SwiftShader with concurrent tests. Neither zero heap growth nor phone frame rate was verified.
+- Local Playwright passed all eight flows including draft undo, focus on the next unmarked student, review search, sorting and report filters. All 24 authenticated routes were scanned again at five widths. No reported overflow or axe violations in the tested states.
+- Track A provides recent student history and aggregate admin totals. Historical admin trends, QR sessions, a server audit feed, settings writes, restoration of permanently deleted users and clearing a first attendance save require backend support. Undo is available for draft bulk marking and edits to previously complete registers.

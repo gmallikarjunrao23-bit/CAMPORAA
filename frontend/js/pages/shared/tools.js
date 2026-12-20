@@ -39,8 +39,8 @@ export const title = (name, action = "") =>
   h`<div class="between"><h2>${name}</h2>${action}</div>`;
 export const line = (left, right = "") =>
   h`<div class="line"><span>${left}</span>${right}</div>`;
-export const stat = (label, value, glyph, href) =>
-  h`<a class="card stat" href="#${href}"><span class="tile">${i(glyph)}</span><span><small>${label}</small><strong>${value}</strong></span></a>`;
+export const stat = (label, value, glyph, href, graph = "") =>
+  h`<a class="card stat" href="#${href}"><span class="tile">${i(glyph)}</span><span><small>${label}</small><strong>${value}</strong></span>${graph}</a>`;
 export const search = (placeholder = translate("app.search")) =>
   h`<label class="box">${i("search")}<input type="search" placeholder="${placeholder}" aria-label="${placeholder}"></label>`;
 export const textArea = (label, name, limit = 4000) =>
@@ -87,8 +87,8 @@ export function csv(name, rows) {
   });
 }
 /** Build a wrapped table with explicit mobile cell labels. */
-export function table(headers, rows) {
-  return h`<div class="tableWrap"><table><thead><tr>${headers.map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${rows.map((row) => h`<tr>${row.map((cell, n) => h`<td data-label="${typeof headers[n] === "string" ? headers[n] : ""}">${cell}</td>`)}</tr>`)}</tbody></table></div>`;
+export function table(headers, rows, sort) {
+  return h`<div class="tableWrap"><table><thead><tr>${headers.map((x, n) => (sort?.keys[n] ? h`<th scope="col" aria-sort="${sort.column === n ? (sort.direction === 1 ? "ascending" : "descending") : "none"}"><button class="sortColumn" type="button" data-act="column" data-id="${n}">${x}${i("sort", 16)}</button></th>` : h`<th scope="col">${x}</th>`))}</tr></thead><tbody>${rows.map((row) => h`<tr>${row.map((cell, n) => h`<td data-label="${typeof headers[n] === "string" ? headers[n] : ""}">${cell}</td>`)}</tr>`)}</tbody></table></div>`;
 }
 /** Link delegated actions to this screen only. */
 export function actions(ctx, handlers) {
@@ -300,4 +300,33 @@ export function calendars(ctx) {
     },
     { signal: ctx.signal },
   );
+}
+
+/** Keep missing values last and sort the full filtered set before rendering. */
+export function ordering(keys) {
+  return {
+    keys,
+    column: -1,
+    direction: 1,
+    change(n) {
+      this.direction = this.column === n ? -this.direction : 1;
+      this.column = n;
+    },
+    apply(rows) {
+      const read = keys[this.column];
+      if (!read) return rows;
+      return rows.sort((a, b) => {
+        const x = read(a),
+          y = read(b);
+        if (x == null || y == null)
+          return Number(x == null) - Number(y == null);
+        return (
+          this.direction *
+          (typeof x === "number"
+            ? x - y
+            : String(x).localeCompare(String(y), undefined, { numeric: true }))
+        );
+      });
+    },
+  };
 }

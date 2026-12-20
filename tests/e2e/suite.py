@@ -83,9 +83,15 @@ class Campus(unittest.TestCase):
         staff = self.page("lecturer")
         go(staff, "attendance")
         expect(staff.locator("[data-person]")).to_have_count(1)
+        act(staff, "all").click()
+        expect(act(staff, "yes")).to_have_attribute("aria-pressed", "true")
+        staff.locator("[data-undo]").click()
+        expect(act(staff, "save")).to_be_disabled()
+        act(staff, "remaining").click()
+        expect(act(staff, "yes")).to_be_focused()
         act(staff, "yes").click()
         act(staff, "save").click()
-        expect(staff.locator(".toast")).to_contain_text("Attendance saved")
+        expect(staff.locator(".toast").filter(has_text="Attendance saved")).to_be_visible()
         student = self.page("student")
         expect(student.locator(".welcome")).to_contain_text("100%")
 
@@ -118,6 +124,12 @@ class Campus(unittest.TestCase):
         staff.reload()
         staff.locator("section").filter(has_text=TAG).locator("[data-act=review]").click()
         expect(staff.locator("tbody [data-act=file]").first).to_be_visible()
+        act(staff, "column").first.click()
+        expect(staff.locator("th").first).to_have_attribute("aria-sort", "ascending")
+        staff.locator("[data-review] input").fill(TAG)
+        expect(staff.locator("tbody")).to_have_count(0)
+        staff.locator("[data-review] input").fill("")
+        expect(staff.locator("tbody")).to_be_visible()
 
     def test_05_announcements(self):
         staff = self.page("lecturer")
@@ -155,6 +167,13 @@ class Campus(unittest.TestCase):
         self.assertTrue(write.value.ok)
         go(p, "reports")
         expect(p.locator("tbody")).to_contain_text(TAG)
+
+        act(p, "column").last.click()
+        expect(p.locator("th").last).to_have_attribute("aria-sort", "ascending")
+        act(p, "band").last.click()
+        expect(p.locator("tbody")).to_contain_text(TAG)
+        act(p, "band").nth(1).click()
+        expect(p.locator("tbody")).not_to_contain_text(TAG)
 
     def test_07_mobile_offline(self):
         p = self.page("student", 375)
