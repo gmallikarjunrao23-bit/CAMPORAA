@@ -37,7 +37,7 @@ git clone https://github.com/gmallikarjunrao23-bit/Campore.git ../campora-test-a
 git -C ../campora-test-api checkout d952fcb1e114849c65fb63c93fc56c8ab1922c7f
 python3 -m venv ../campora-test-env
 . ../campora-test-env/bin/activate
-python -m pip install playwright==1.56.0 -r ../campora-test-api/requirements.txt
+python -m pip install playwright==1.62.0 -r ../campora-test-api/requirements.txt
 python -m playwright install --with-deps chromium
 python tests/e2e/local.py ../campora-test-api
 npm install --no-save --ignore-scripts eslint@9.39.1 @eslint/js@9.39.1 globals@16.5.0

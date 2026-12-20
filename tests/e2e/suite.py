@@ -167,7 +167,9 @@ class Campus(unittest.TestCase):
         expect(p.locator(".welcome")).to_be_visible()
         p.goto(URL + "#attendance")
         expect(p.locator(".insight")).to_be_visible()
+        p.wait_for_function("navigator.serviceWorker.controller !== null")
         p.context.set_offline(True)
+        p.wait_for_function("!navigator.onLine")
         p.reload()
         expect(p.locator("h1")).to_contain_text("offline")
 

@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
   if (/^api(?:\/|$)/i.test(path)) return;
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () =>
+      fetch(request, { cache: "no-store" }).catch(async () =>
         (await caches.open(cacheName)).match(fallback),
       ),
     );
