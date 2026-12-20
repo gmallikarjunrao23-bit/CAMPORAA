@@ -1162,3 +1162,125 @@ body:has(.shell) {
     transform: scale(0.97);
   }
 }
+
+/* Register, review and reports */
+.roster [data-person] {
+  scroll-margin-block: 116px 210px;
+  gap: 12px;
+  border-radius: 14px;
+  padding: 12px;
+  flex-wrap: wrap;
+  transition: transform 0.16s ease-out;
+}
+.roster [data-mark="yes"] {
+  background: color-mix(in srgb, var(--success) 8%, var(--surface-1));
+}
+.roster [data-mark="no"] {
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface-1));
+}
+.roster [data-person] .chip {
+  min-width: 96px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.roster [data-person] .row {
+  flex-wrap: wrap;
+}
+.register {
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -12px 18px -18px #0c224855;
+  z-index: 2;
+}
+.register progress,
+.submissionCount progress {
+  width: 100%;
+}
+.submissionCount {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-block: 8px;
+}
+.submissionCount small {
+  flex-shrink: 0;
+}
+[data-review] .stack {
+  padding-block: 12px;
+}
+.sortColumn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-muted);
+  text-align: start;
+  background: transparent;
+}
+.sortColumn:hover,
+th:is([aria-sort="ascending"], [aria-sort="descending"]) .sortColumn {
+  color: var(--link);
+}
+th[aria-sort="ascending"] .sortColumn svg {
+  transform: rotate(-90deg);
+}
+th[aria-sort="descending"] .sortColumn svg {
+  transform: rotate(90deg);
+}
+.summaryBand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.summaryBand strong {
+  display: block;
+  font: 700 clamp(22px, 3vw, 32px) var(--display);
+  letter-spacing: -0.035em;
+}
+.wheel {
+  width: clamp(68px, 12vw, 120px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--success) var(--good),
+    var(--warning) var(--good) var(--watch),
+    var(--danger) var(--watch) var(--risk),
+    var(--surface-3) var(--risk)
+  );
+  mask: radial-gradient(circle, transparent 49%, black 50%);
+}
+.distribution > div:nth-child(3) progress {
+  accent-color: var(--success);
+}
+.distribution > div:nth-child(4) progress {
+  accent-color: var(--warning);
+}
+.distribution > div:nth-child(5) progress {
+  accent-color: var(--danger);
+}
+@media (max-width: 540px) {
+  .roster [data-person] .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px;
+  }
+  .roster [data-person] .chip {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .roster [data-person] {
+    padding-inline: 6px;
+  }
+  .register {
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .register .between {
+    gap: 8px;
+  }
+  .submissionCount {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

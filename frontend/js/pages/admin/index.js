@@ -9,6 +9,8 @@ import {
   editor,
   line,
   search,
+  chips,
+  ordering,
   stat,
   table,
   title,
@@ -25,13 +27,33 @@ const headers = [
 ];
 const values = (x) => [x.name, x.present, x.total, percent(x)];
 // Derived from per-student totals. Missing data stays outside percentage bands.
+const bandLabels = [
+  translate("staff.band0"),
+  translate("staff.band1"),
+  translate("app.below.60"),
+  translate("app.no.records"),
+];
+function band(x) {
+  return !x.total
+    ? 3
+    : x.present / x.total >= 0.75
+      ? 0
+      : x.present / x.total >= 0.6
+        ? 1
+        : 2;
+}
 function chart(rows) {
   const bands = [0, 0, 0, 0];
-  for (const x of rows) {
-    const ratio = x.present / x.total;
-    bands[!x.total ? 3 : ratio >= 0.75 ? 0 : ratio >= 0.6 ? 1 : 2]++;
-  }
-  return h`<section class="card stack"><h2>${translate("app.attendance.distribution")}</h2>${["75% and above", "60% to under 75%", translate("app.below.60"), translate("app.no.records")].map((name, n) => h`<div><div class="between"><span>${name}</span><strong>${bands[n]}</strong></div><progress aria-label="${name}" max="${rows.length || 1}" value="${bands[n]}"></progress></div>`)}</section>`;
+  for (const x of rows) bands[band(x)]++;
+  const recorded = rows.length - bands[3];
+  const edges = bands.map(
+    (_, n) =>
+      (100 * bands.slice(0, n + 1).reduce((x, y) => x + y, 0)) /
+      (rows.length || 1),
+  );
+  return h`<section class="card stack distribution"><h2>${translate("app.attendance.distribution")}</h2>
+ <div class="summaryBand"><div aria-hidden="true" class="wheel" style="--good:${edges[0]}%;--watch:${edges[1]}%;--risk:${edges[2]}%"></div><div><strong>${recorded} / ${rows.length}</strong><small>${translate("staff.records")}</small></div></div>
+ ${bandLabels.map((name, n) => h`<div><div class="between"><span>${name}</span><strong>${bands[n]}</strong></div><progress aria-label="${name}" max="${rows.length || 1}" value="${bands[n]}"></progress></div>`)}</section>`;
 }
 async function dashboard({ host, api }) {
   const [rows, users, classes] = await Promise.all(
@@ -51,24 +73,49 @@ async function dashboard({ host, api }) {
 async function reports(ctx) {
   const { host, api } = ctx,
     rows = await api("/admin/report");
-  let matches = rows;
+  let matches = rows,
+    filter = 0;
+  const sort = ordering([
+    (r) => r.name,
+    (r) => +r.present,
+    (r) => +r.total,
+    (r) => (r.total ? r.present / r.total : null),
+  ]);
   render(
     host,
-    h`<div class="row">${search(translate("app.filter.by.student"))}${act("csv", translate("app.export.csv"))}${act("print", translate("app.print.save.pdf"), "", "primary")}</div><div class="report stack"></div>`,
+    h`<div class="row">${search(translate("app.filter.by.student"))}${act("csv", translate("app.export.csv"))}${act("print", translate("app.print.save.pdf"), "", "primary")}</div><div class="bands"></div><div class="report stack" aria-live="polite"></div>`,
   );
   const draw = () => {
     const q = host.querySelector("input").value.trim();
-    matches = rows.filter((r) =>
-      r.name.toLowerCase().includes(q.toLowerCase()),
+    render(
+      host.querySelector(".bands"),
+      chips([translate("app.all"), ...bandLabels], filter, "band"),
+    );
+    matches = sort.apply(
+      rows.filter(
+        (r) =>
+          (!filter || band(r) === filter - 1) &&
+          r.name.toLowerCase().includes(q.toLowerCase()),
+      ),
     );
     render(
       host.querySelector(".report"),
-      h`<strong>CAMPORA · Attendance report · ${dateKey()}</strong><small>${translate("app.all.records")} ${matches.length} students ${q ? "· " + q : ""}</small>${matches.length ? h`${chart(matches)}<section class="card">${table(headers, matches.map(values))}</section>` : empty(translate("app.no.matching.records"))}`,
+      h`<strong>CAMPORA · Attendance report · ${dateKey()}</strong><small>${translate("app.all.records")} ${matches.length} students ${q ? "· " + q : ""}</small>${matches.length ? h`${chart(matches)}<section class="card">${table(headers, matches.map(values), sort)}</section>` : empty(translate("app.no.matching.records"))}`,
     );
   };
   draw();
   host.querySelector("input").oninput = draw;
   actions(ctx, {
+    band: (n) => {
+      filter = +n;
+      draw();
+      host.querySelectorAll("[data-act=band]")[filter].focus();
+    },
+    column: (n) => {
+      sort.change(+n);
+      draw();
+      host.querySelectorAll("[data-act=column]")[+n].focus();
+    },
     csv: () =>
       csv("attendance-" + dateKey(), [headers, ...matches.map(values)]),
     print: () => window.print(),

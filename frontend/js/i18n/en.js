@@ -455,6 +455,13 @@ const words = {
   "pulse.tasks": "Pending deadlines per day, next seven days",
   "pulse.notices": "Unread notices by day, last seven days",
   "pulse.classes": "Scheduled classes per day, next seven days",
+  "staff.remaining": "Next unmarked",
+  "staff.marked": "Everyone marked present",
+  "staff.band0": "75% and above",
+  "staff.band1": "60% to under 75%",
+  "staff.records": "Students with records",
+  "staff.reverted": "Draft restored",
+  "staff.outdated": "Marks have changed. Review the current register.",
   "pulse.now": "Now",
   "pulse.trouble": "Study assistant unavailable. Please try again later.",
   "pulse.disabled":
