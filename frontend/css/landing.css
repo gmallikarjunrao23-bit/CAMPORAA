@@ -1719,3 +1719,12 @@ main:focus {
     contain: layout paint;
   }
 }
+.nav nav a,
+.mobile a,
+.footnav a {
+  min-inline-size: 44px;
+  justify-content: center;
+}
+.mobile a {
+  justify-content: start;
+}

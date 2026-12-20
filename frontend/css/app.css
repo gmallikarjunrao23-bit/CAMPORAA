@@ -980,3 +980,17 @@ body:has(.shell) {
     grid-template-columns: repeat(7, minmax(44px, 1fr));
   }
 }
+.swap a,
+.chip {
+  min-inline-size: 44px;
+  justify-content: center;
+}
+.dayTabs .filters {
+  gap: 4px;
+}
+@media (max-width: 340px) {
+  .dayTabs .filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
