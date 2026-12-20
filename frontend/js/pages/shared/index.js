@@ -92,7 +92,7 @@ export function schedule(rows) {
           now.getDay() === +r.weekday &&
           clock >= r.start.slice(0, 5) &&
           clock < r.finish.slice(0, 5);
-        return h`<details class="lesson ${r.is_break ? "break" : ""}" style="--tint:var(--${["accent", "primary", "violet", "success"][[...(r.subject || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 4]})"><summary><span><small>${r.start.slice(0, 5)} – ${r.finish.slice(0, 5)}</small><br>${r.is_break ? translate("app.break") : r.subject}${live ? " · Now" : ""}</span></summary><p>${[r.class_name, r.lecturer].filter(Boolean).join(" · ") || translate("app.break")}</p></details>`;
+        return h`<details class="lesson ${live?"liveLesson":""} ${r.is_break ? "break" : ""}" style="--tint:var(--${["accent", "primary", "violet", "success"][[...(r.subject || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 4]})"><summary><span><small>${r.start.slice(0, 5)} – ${r.finish.slice(0, 5)}</small><br>${r.is_break ? translate("app.break") : r.subject}${live ? h` <b class="nowFlag">${translate("pulse.now")}</b>` : ""}</span></summary><p>${[r.class_name, r.lecturer].filter(Boolean).join(" · ") || translate("app.break")}</p></details>`;
       })
     : h`<small>${translate("app.no.classes.scheduled")}</small>`;
 }

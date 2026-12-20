@@ -1719,3 +1719,187 @@ main:focus {
     contain: layout paint;
   }
 }
+.nav nav a,
+.mobile a,
+.footnav a {
+  min-inline-size: 44px;
+  justify-content: center;
+}
+.mobile a {
+  justify-content: start;
+}
+.scene .core {
+  width: 87%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3cqw 3cqw #1539be40);
+}
+.scene.targeted {
+  cursor: pointer;
+}
+.orbits {
+  stroke-opacity: 0.26;
+  translate: calc(var(--dx, 0) * -5px) calc(var(--dy, 0) * -5px);
+}
+.aurora,
+.aurora:after {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 60% 48%, #9582ff4a, transparent 58%);
+  z-index: -1;
+}
+.aurora:after {
+  content: "";
+  background: radial-gradient(ellipse at 36% 64%, #25ccff47, transparent 48%);
+}
+.float {
+  --float-y: -10px;
+  --float-x: 7px;
+  --float-rotate: 1.8deg;
+  --float-duration: 9s;
+  --float-delay: -3s;
+  translate: calc(var(--dx, 0) * var(--depth, 10px))
+    calc(var(--lift, 0px) + var(--dy, 0) * var(--depth, 10px));
+  rotate: y calc(var(--dx, 0) * 6deg);
+  transform: none;
+}
+.scene .attendance {
+  top: 12%;
+  right: 10%;
+}
+.scene .upcoming {
+  bottom: 14%;
+  left: 6%;
+  --float-duration: 11s;
+  --float-delay: -7s;
+  --float-y: 9px;
+  --depth: 16px;
+}
+.tutor,
+.bulletin {
+  border-radius: 99px;
+  padding: 1.4cqw 2cqw;
+  gap: 1cqw;
+  color: var(--blue);
+}
+.tutor strong,
+.bulletin strong {
+  font-size: clamp(10px, 1.8cqw, 16px);
+  color: var(--ink);
+}
+.tutor {
+  right: 13%;
+  bottom: 10%;
+  --float-duration: 8s;
+  --float-delay: -1s;
+  --float-x: -7px;
+  --depth: 6px;
+}
+.bulletin {
+  top: 29%;
+  left: 5%;
+  --float-duration: 13s;
+  --float-y: 8px;
+  --depth: 5px;
+}
+.tutor span {
+  display: flex;
+  gap: 3px;
+}
+.tutor b {
+  width: 4px;
+  height: 4px;
+  border-radius: 100%;
+  background: currentColor;
+}
+@keyframes ambient {
+  to {
+    transform: translate(var(--float-x), var(--float-y))
+      rotate(var(--float-rotate));
+  }
+}
+@keyframes haze {
+  to {
+    transform: translate3d(-5%, 6%, 0) scale(1.08);
+  }
+}
+@keyframes typing {
+  0%,
+  50%,
+  100% {
+    transform: none;
+    opacity: 0.48;
+  }
+  25% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float {
+    animation: ambient var(--float-duration) ease-in-out var(--float-delay)
+      infinite alternate;
+  }
+  .aurora {
+    animation: haze 12s ease-in-out infinite alternate;
+  }
+  .aurora:after {
+    animation: haze 8s ease-in-out -3s infinite alternate-reverse;
+  }
+  .tutor b {
+    animation: typing 1.6s infinite;
+  }
+  .tutor b:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .tutor b:last-child {
+    animation-delay: 0.32s;
+  }
+}
+.scene.sleep *,
+.scene.sleep *:after {
+  animation-play-state: paused !important;
+}
+@container (max-width:500px) {
+  .scene .attendance {
+    top: 11%;
+    right: 9%;
+  }
+  .scene .upcoming {
+    bottom: 11%;
+    left: 7%;
+  }
+  .float {
+    --float-y: 6px;
+    --float-x: -3px;
+    --depth: 4px;
+  }
+  .bulletin {
+    left: 6%;
+    top: 28%;
+  }
+  .tutor {
+    right: 9%;
+    bottom: 7%;
+  }
+  .tutor svg,
+  .bulletin svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.aurora {
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float > * {
+    animation: chip-enter 0.46s 0.55s both;
+  }
+  @keyframes chip-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
