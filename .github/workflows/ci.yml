@@ -1,0 +1,32 @@
+name: Campus checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  lint-and-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint browser modules and worker
+        run: |
+          npm install --no-save --ignore-scripts eslint@9.39.1 @eslint/js@9.39.1 globals@16.5.0
+          npx eslint frontend/js frontend/sw.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: gmallikarjunrao23-bit/Campore
+          ref: d952fcb1e114849c65fb63c93fc56c8ab1922c7f
+          path: track-a
+          persist-credentials: false
+      - name: Install browser and API dependencies
+        run: |
+          python -m pip install playwright==1.56.0 -r track-a/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run eight browser flows on temporary data
+        run: python tests/e2e/local.py track-a
