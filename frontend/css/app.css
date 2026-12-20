@@ -39,9 +39,6 @@ small {
   padding: clamp(36px, 5vw, 80px);
   overflow: hidden;
   color: white;
-  background:
-    radial-gradient(ellipse at 63% 44%, #275fe2, transparent 52%),
-    linear-gradient(152deg, #091737, #12339d 75%, #121e50);
 }
 .mark {
   font: 800 20px var(--display);
@@ -59,13 +56,6 @@ small {
   place-items: center;
   min-height: 300px;
   margin-block: 40px;
-}
-.art img {
-  width: min(20vw, 256px);
-  height: auto;
-  transform: perspective(760px) rotateY(26deg) rotateZ(12deg);
-  filter: drop-shadow(-5px 3px #7cbeff) drop-shadow(-7px 6px #2546c5)
-    drop-shadow(0 24px 28px #061b72);
 }
 .art:before,
 .art:after {
@@ -581,21 +571,6 @@ dialog .modes,
   isolation: isolate;
   overflow: hidden;
 }
-.welcome:before,
-.welcome:after {
-  content: "";
-  position: absolute;
-  width: 56%;
-  height: 108%;
-  border-radius: 50%;
-  border: 1px solid #fff4;
-  right: -12%;
-  transform: rotate(24deg);
-  z-index: -1;
-}
-.welcome:after {
-  transform: rotate(-36deg);
-}
 .welcome h2 {
   font-size: clamp(26px, 3vw, 42px);
   margin: 12px 0;
@@ -1005,21 +980,6 @@ body:has(.shell) {
     0 16px 36px -24px #153486aa;
   transition: transform 0.18s ease-out;
 }
-.welcome:before {
-  box-shadow:
-    0 0 0 36px #fff1,
-    0 0 0 74px #ffffff08;
-}
-.welcome:after {
-  border-style: dashed;
-}
-.welcome .ringStat {
-  background: radial-gradient(closest-side, #6397ff45, transparent);
-  padding: 8px;
-}
-.welcome .gauge {
-  filter: drop-shadow(0 8px 10px #0c246277);
-}
 .stat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1282,5 +1242,232 @@ th[aria-sort="descending"] .sortColumn svg {
   .submissionCount {
     flex-wrap: wrap;
     gap: 8px;
+  }
+}
+
+/* Carry the campus skyline into the account and workspace surfaces. */
+.brandPane {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(#05103311 48%, #020a25d1 88%),
+    url(../assets/3d/twilight.webp) 80% center/cover #050d30;
+}
+.brandPane .art {
+  margin: 8px 0;
+  min-height: 0;
+}
+.brandPane .art img {
+  height: auto;
+  width: min(34vw, 48svh, 540px);
+  transform: none;
+  filter: drop-shadow(0 25px 38px #070a4399);
+}
+.brandPane .art:before,
+.brandPane .art:after {
+  width: 109%;
+  height: 64%;
+  border: 1px solid #c5e5ff63;
+  background: none;
+  box-shadow: 0 0 42px #6397fc30;
+}
+.brandPane .art:after {
+  width: 100%;
+  height: 85%;
+  border-style: dashed;
+}
+.brandPane .slogan {
+  font-size: clamp(29px, 3.45vw, 68px);
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce) .brandPane .art img {
+    animation: levitate 8s ease-in-out infinite alternate;
+  }
+  @keyframes levitate {
+    to {
+      transform: translateY(-12px) rotate(-1deg);
+    }
+  }
+}
+.entry form h1 {
+  letter-spacing: -0.055em;
+  font-weight: 740;
+  font-size: clamp(32px, 3.25vw, 52px);
+}
+.entry [type="submit"] {
+  background: linear-gradient(116deg, #255ee8, #1a4fdb);
+  box-shadow:
+    inset 0 1px #ffffff33,
+    0 10px 22px -12px #2462edbf;
+}
+.entry [type="submit"]:hover {
+  background: #1442bf;
+}
+.entry form .caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.14em;
+}
+.entry form .caption:before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+}
+@media (max-width: 900px) {
+  .brandPane {
+    background:
+      linear-gradient(90deg, #050b29cf, transparent),
+      url(../assets/3d/twilight.webp) 75% 82% / cover #050d30;
+  }
+}
+.shell aside {
+  background:
+    linear-gradient(180deg, #050d29 0%, #0a1d43 65%, #04112edb),
+    url(../assets/3d/twilight.webp) 78% bottom/auto 32% no-repeat #071333;
+  border: 0;
+  color: white;
+}
+.shell aside .mark {
+  color: white;
+}
+.shell aside a:not(.mark),
+.shell aside .walk {
+  color: #c6d5f3;
+  font-weight: 510;
+  min-height: 48px;
+}
+.shell aside a:not(.mark):hover,
+.shell aside .walk:hover {
+  background: #96bbff20;
+  color: #fff;
+}
+.shell aside a[aria-current="page"] {
+  color: #fff !important;
+  background: linear-gradient(105deg, #235be7, #1844bf);
+  box-shadow:
+    inset 0 1px #fff4,
+    0 5px 16px -6px #0006;
+}
+.shell aside [aria-current="false"] svg,
+.shell aside .walk svg {
+  color: #a1bce6;
+}
+.shell aside :focus-visible,
+.brandPane a:focus-visible {
+  outline-color: #94e5ff;
+}
+.shell aside .walk:last-child {
+  border-top: 1px solid #ccdaff22;
+  border-radius: 0;
+  margin: 0;
+  padding-top: 16px;
+}
+.shell .welcome {
+  background:
+    linear-gradient(92deg, #050d30ef, #0a1d4ab8 42%, #0b205334),
+    url(../assets/3d/twilight.webp) 74% 79% / cover #091a4a;
+  box-shadow:
+    inset 0 0 0 1px #93bbff2a,
+    0 16px 36px -24px #153486aa;
+  border: 0;
+}
+.shell .welcome h2 {
+  letter-spacing: -0.05em;
+  font-weight: 730;
+  line-height: 1.12;
+}
+.shell .welcome .ringStat {
+  background: #081940b8;
+  box-shadow:
+    inset 0 1px #ffffff3b,
+    0 16px 40px #03144133;
+  backdrop-filter: blur(10px);
+  padding: 16px 20px;
+  border-radius: 24px;
+}
+.shell .welcome .draw {
+  stroke: #87f1ed;
+}
+.shell .welcome .ringStat small {
+  color: white;
+}
+.shell .stat {
+  border-color: var(--border);
+  box-shadow:
+    0 1px 3px #102b6006,
+    0 6px 20px #12286006;
+}
+.shell .stat small {
+  font-weight: 540;
+}
+.shell .stat .tile {
+  border-radius: 14px;
+}
+.shell .stat:nth-child(2) .tile {
+  background: #ffefd7;
+  color: #924007;
+}
+.shell .stat:nth-child(3) .tile {
+  background: #ede7ff;
+  color: #633dc1;
+}
+.shell .stat:nth-child(4) .tile {
+  background: #d4f6ee;
+  color: #00645b;
+}
+[data-theme="dark"] .shell .stat:nth-child(2) .tile {
+  background: #453324;
+  color: #ffc277;
+}
+[data-theme="dark"] .shell .stat:nth-child(3) .tile {
+  background: #302856;
+  color: #d5c6ff;
+}
+[data-theme="dark"] .shell .stat:nth-child(4) .tile {
+  background: #123839;
+  color: #83ebd5;
+}
+@media (max-width: 760px) {
+  .shell .welcome {
+    background-position: 70% center;
+    gap: 16px;
+  }
+  .shell .welcome .ringStat {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 16px;
+    width: 100%;
+    border-radius: 18px;
+  }
+  .shell .welcome .gauge {
+    width: 84px;
+  }
+  .shell .welcome .gauge strong {
+    font-size: 17px;
+  }
+  .shell .welcome .ringStat small {
+    font-weight: 600;
+  }
+  .bottom {
+    box-shadow: 0 -8px 32px #0d214609;
+  }
+}
+@media (max-width: 900px) {
+  #page h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  header .inline:first-child strong {
+    font-family: var(--display);
+    font-weight: 730;
+    letter-spacing: -0.03em;
   }
 }

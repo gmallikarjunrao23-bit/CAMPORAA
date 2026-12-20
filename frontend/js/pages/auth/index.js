@@ -26,7 +26,7 @@ export function mount({ root, id, api, signal }) {
     root,
     h`<main class="auth">
  <div class="brandPane"><a class="mark" href="./"><img width="38" height="38" alt="" src="assets/brand/orbit.svg">CAMPORA</a>
- <div class="art"><img src="assets/3d/core.svg" width="240" height="240" alt=""></div>
+ <div class="art"><img src="assets/3d/campus-small.webp" width="640" height="640" alt=""></div>
  <div class="slogan">${translate("app.your.campus")}<br>${translate("app.one.smart.platform")}</div></div>
  <div class="entry"><div class="between"><a href="./">${i("left", 16)} ${translate("app.back.home")}</a>${modes()}</div>
  <form class="stack" novalidate>
