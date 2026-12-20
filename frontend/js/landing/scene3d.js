@@ -19,21 +19,6 @@ void main(){
  float icon=texture2D(stamp,v).a;
  gl_FragColor=vec4(mix(col,mix(vec3(.1,.32,.94),vec3(.47,.82,1.),dark),icon),(.91+.09*icon)*(1.-smoothstep(-.012,0.,d)));
 }`;
-function outline(T) {
-  const s = new T.Shape(),
-    r = 0.52,
-    k = 1 - r;
-  s.moveTo(-k, -1);
-  s.lineTo(k, -1);
-  s.quadraticCurveTo(1, -1, 1, -k);
-  s.lineTo(1, k);
-  s.quadraticCurveTo(1, 1, k, 1);
-  s.lineTo(-k, 1);
-  s.quadraticCurveTo(-1, 1, -1, k);
-  s.lineTo(-1, -k);
-  s.quadraticCurveTo(-1, -1, -k, -1);
-  return s;
-}
 function stamp(T, svg) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 192;
@@ -54,7 +39,11 @@ async function start(root, signal) {
     failIfMajorPerformanceCaveat: matchMedia("(pointer:coarse)").matches,
   });
   if (!gl) return;
-  const T = await import("../../vendor/three@0.174.0/three.module.min.js");
+  const [T, { campus }, { RoomEnvironment }] = await Promise.all([
+    import("../../vendor/three@0.174.0/three.module.min.js"),
+    import("./campus.js"),
+    import("../../vendor/three@0.174.0/RoomEnvironment.js"),
+  ]);
   if (signal.aborted) return;
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -64,16 +53,6 @@ async function start(root, signal) {
   });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(40, 1, 0.1, 40);
-  const loader = new T.TextureLoader();
-  const face = await loader
-    .loadAsync(root.querySelector(".core").src)
-    .catch(() => null);
-  if (!face || signal.aborted) {
-    face?.dispose();
-    renderer.dispose();
-    return;
-  }
-  face.colorSpace = T.SRGBColorSpace;
   const time = { value: 0 },
     dark = { value: 0 },
     quality = { value: 1 };
@@ -100,11 +79,20 @@ async function start(root, signal) {
   backdrop.scale.setScalar(8.4);
   backdrop.renderOrder = -4;
   scene.add(backdrop);
-  const core = new T.Group();
+  const core = campus(T);
+  core.scale.setScalar(0.87);
+  const room = new RoomEnvironment(),
+    generator = new T.PMREMGenerator(renderer);
+  const environment = generator.fromScene(room, 0.04);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.33;
+  room.dispose();
+  generator.dispose();
   scene.add(core);
   const glass = new T.MeshPhysicalMaterial({
     color: 0x4b95ff,
-    transmission: 0.32,
+    ior: 1.48,
+    transmission: 0.71,
     roughness: 0.19,
     metalness: 0.18,
     clearcoat: 1,
@@ -116,28 +104,34 @@ async function start(root, signal) {
     fragmentShader:
       "varying vec3 n;void main(){float f=pow(1.-abs(normalize(n).z),2.);gl_FragColor=vec4(mix(vec3(.12,.34,.97),vec3(.7,.94,1.),f),1.);}",
   });
-  const geo = new T.ExtrudeGeometry(outline(T), {
-    depth: 0.29,
-    bevelSize: 0.035,
-    bevelThickness: 0.05,
-    bevelSegments: 6,
-    curveSegments: 16,
-  });
-  geo.center();
-  const body = new T.Mesh(geo, glass);
+  const body = new T.Mesh(new T.CylinderGeometry(1.97, 1.74, 0.19, 96), glass);
+  body.position.y = -1.42;
   core.add(body);
-  const front = new T.Mesh(
-    plane,
-    new T.MeshBasicMaterial({ map: face, transparent: true, alphaTest: 0.05 }),
+  const glow = document.createElement("canvas");
+  glow.width = glow.height = 128;
+  const ctx = glow.getContext("2d"),
+    fade = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  fade.addColorStop(0, "#88eaff");
+  fade.addColorStop(1, "#2576ff00");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, 128, 128);
+  const aura = new T.CanvasTexture(glow);
+  const halo = new T.Sprite(
+    new T.SpriteMaterial({
+      map: aura,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.68,
+    }),
   );
-  front.scale.setScalar(2.08);
-  front.position.z = 0.201;
-  core.add(front);
-  const key = new T.DirectionalLight(0xffffff, 3),
-    rim = new T.DirectionalLight(0x83cfff, 4),
-    ambient = new T.AmbientLight(0xffffff, 1.5);
-  key.position.set(-4, 4, 4);
-  rim.position.set(4, -1, -3);
+  halo.position.set(0, -1.27, 0);
+  halo.scale.set(5, 1.6, 1);
+  scene.add(halo);
+  const key = new T.DirectionalLight(0xffebda, 3.1),
+    rim = new T.DirectionalLight(0x9687ff, 5),
+    ambient = new T.HemisphereLight(0xd6eeff, 0x6a62dc, 1.38);
+  key.position.set(-4, 5, 4);
+  rim.position.set(4, 1, -2);
   scene.add(key, rim, ambient);
   const tiles = [...root.querySelectorAll(".sat")].map((el, i) => {
     const texture = stamp(T, el.querySelector("svg"));
@@ -191,6 +185,7 @@ async function start(root, signal) {
     stable = 0,
     rendered = 0,
     hover = null,
+    velocity = 0,
     scroll = 0;
   const theme = new MutationObserver(light);
   function light() {
@@ -236,11 +231,14 @@ async function start(root, signal) {
     }
     time.value += Math.min(50, dt) / 1000;
     const t = time.value;
+    velocity *= Math.exp(-dt / 180);
+    core.position.y = 0.055 * Math.sin(t * 0.85);
     core.rotation.set(
-      0.17 + 0.08 * Math.sin(t * 0.52),
-      0.4 + 0.17 * Math.cos(t * 0.36),
-      -0.2 + 0.055 * Math.sin(t * 0.41),
+      0.34 + 0.018 * Math.cos(t * 0.48),
+      -0.39 + 0.19 * Math.sin(t * 0.42) + velocity + scroll * 0.32,
+      0,
     );
+    stars.rotation.y = t * 0.014;
     const drift = pointer.x === 9;
     look.x +=
       ((drift ? 0.025 * Math.sin(t * 0.3) : pointer.x * 0.1) - look.x) * 0.055;
@@ -269,6 +267,7 @@ async function start(root, signal) {
     if (hit !== hover) {
       hover?.userData.el.classList.remove("hit");
       hover = hit;
+      root.classList.toggle("targeted", !!hit);
       hover?.userData.el.classList.add("hit");
     }
     if (rendered % 4 === 0) {
@@ -328,7 +327,9 @@ async function start(root, signal) {
   window.addEventListener(
     "scroll",
     () => {
-      scroll = Math.min(1, scrollY / innerHeight);
+      const next = Math.min(1, scrollY / innerHeight);
+      velocity += (next - scroll) * 0.55;
+      scroll = next;
     },
     { signal, passive: true },
   );
@@ -341,6 +342,18 @@ async function start(root, signal) {
         ((e.clientX - r.left) * 2) / r.width - 1,
         1 - ((e.clientY - r.top) * 2) / r.height,
       );
+    },
+    { signal },
+  );
+  root.addEventListener(
+    "click",
+    () => {
+      if (!hover) return;
+      const card = document.querySelectorAll(".feature-grid article")[
+        tiles.indexOf(hover)
+      ];
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.querySelector("a").focus({ preventScroll: true });
     },
     { signal },
   );
@@ -361,10 +374,12 @@ async function start(root, signal) {
       observer.disconnect();
       sizes.disconnect();
       theme.disconnect();
-      root.classList.remove("live");
+      root.classList.remove("live", "targeted");
+      hover?.userData.el.classList.remove("hit");
       for (const m of tiles) m.userData.texture.dispose();
-      const assets = new Set([face, glass, cheap, aurora, target]);
+      const assets = new Set([environment, aura, glass, cheap, aurora, target]);
       scene.traverse((o) => {
+        if (o.isInstancedMesh) assets.add(o);
         if (o.geometry) assets.add(o.geometry);
         if (o.material) assets.add(o.material);
       });

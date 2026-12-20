@@ -48,6 +48,42 @@ export function scrolling(root, signal) {
   const visited = new Set();
   const enabled = () =>
     !media.matches && !document.body.classList.contains("paused");
+  const art = find(".scene");
+  let active = false,
+    dx = 0,
+    dy = 0,
+    x = 0,
+    y = 0,
+    damping;
+  function follow() {
+    if (!active || !enabled()) return;
+    dx += (x - dx) * 0.09;
+    dy += (y - dy) * 0.09;
+    art.style.setProperty("--dx", dx);
+    art.style.setProperty("--dy", dy);
+    if (Math.abs(x - dx) + Math.abs(y - dy) > 0.005)
+      damping = requestAnimationFrame(follow);
+  }
+  const watcher = new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting;
+    art.classList.toggle("sleep", !active);
+  });
+  watcher.observe(art);
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!active || !enabled() || e.pointerType !== "mouse") return;
+      x = (e.clientX / innerWidth) * 2 - 1;
+      y = (e.clientY / innerHeight) * 2 - 1;
+      cancelAnimationFrame(damping);
+      damping = requestAnimationFrame(follow);
+    },
+    { signal },
+  );
+  signal.addEventListener("abort", () => {
+    watcher.disconnect();
+    cancelAnimationFrame(damping);
+  });
   function change(n) {
     if (current === n) return;
     current = n;
@@ -63,7 +99,10 @@ export function scrolling(root, signal) {
     labels.forEach((pair) => pair[1].classList.toggle("here", at === pair));
     if (enabled() && scrollY < innerHeight * 1.5)
       floats.forEach((f, n) =>
-        f.style.setProperty("--lift", scrollY * (n ? -0.11 : 0.09) + "px"),
+        f.style.setProperty(
+          "--lift",
+          Math.min(scrollY, 420) * [0.06, -0.025, -0.055, -0.08][n] + "px",
+        ),
       );
   }
   function scroll() {

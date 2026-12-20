@@ -451,6 +451,7 @@ const words = {
   begin: "Get started",
   tour: "Watch demo",
   scroll: "Scroll to explore",
+  newNotice: "1 new notice",
   nextClass: "Next class",
   soon: "in 12 min",
   className: "Engineering Maths",
