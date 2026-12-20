@@ -6,10 +6,10 @@ This branch contains the public website, design library and student, lecturer an
 
 ## Run locally
 
-Download the stage-9 branch or clone it with Git.
+Download the upgrade-pass-1 branch or clone it with Git.
 
 ```sh
-git clone --branch stage-9 --single-branch https://github.com/gmallikarjunrao23-bit/CAMPORAA.git
+git clone --branch upgrade-pass-1 --single-branch https://github.com/gmallikarjunrao23-bit/CAMPORAA.git
 cd CAMPORAA
 ```
 
@@ -28,11 +28,33 @@ Open [the homepage](http://localhost:3000/) or [the component library](http://lo
 - Use **Get started** to register a student or **Log in** for an existing account. Staff accounts are created by the college. Forms write to the configured server. Use authorised test accounts for demonstrations. The three-way theme control stores your preference locally.
 - Use the pause button to turn off the scene and scroll effects. System reduced motion keeps navigation manual. A still version also works without WebGL or on devices reporting at most four CPU threads and 4 GB of memory.
 
+## Check the frontend
+
+Use Python 3.12 and Node 22 in a clean checkout. The local test runner starts both servers with a temporary database and generated credentials.
+
+```sh
+git clone https://github.com/gmallikarjunrao23-bit/Campore.git ../campora-test-api
+git -C ../campora-test-api checkout d952fcb1e114849c65fb63c93fc56c8ab1922c7f
+python3 -m venv ../campora-test-env
+. ../campora-test-env/bin/activate
+python -m pip install playwright==1.56.0 -r ../campora-test-api/requirements.txt
+python -m playwright install --with-deps chromium
+python tests/e2e/local.py ../campora-test-api
+npm install --no-save --ignore-scripts eslint@9.39.1 @eslint/js@9.39.1 globals@16.5.0
+npx eslint frontend/js frontend/sw.js
+```
+
+For an authorised external test, use a disposable campus with one student enrolled in the lecturer’s class and a shared demo password. The suite writes attendance, uploads, notices, users and subjects. Load `E2E_STUDENT_EMAIL`, `E2E_LECTURER_EMAIL`, `E2E_ADMIN_EMAIL` and `E2E_PASSWORD` from your secret manager. Set `E2E_URL` to the frontend origin and `E2E_API_BASE` to the test API origin without /api. Run `python tests/e2e/suite.py`. Without an API override the app targets production.
+
+See [Pass 1 audit](docs/AUDIT.md) for measured results.
+
 ## Hosting
+
+Run `docker build -t campora-web .` then `docker run --rm -p 8080:8080 campora-web` to check the production server locally. Railway should build the root Dockerfile from the reviewed stage-9 branch with its assigned PORT. After merging, check the deployment status, home page, registration class list and offline retry. Each image derives the worker version from frontend contents. If changing inline scripts, update the matching SHA-256 hashes in Caddyfile. For another API host, allow its origin in connect-src.
 
 Serve the contents of `frontend/` over HTTPS. The canonical URL, Open Graph images, sitemap and robots file assume the production Railway URL `https://campora-web-production.up.railway.app/`. Replace that base in `index.html`, `robots.txt` and `sitemap.xml` for a different host. A Git push alone does not enable Pages.
 
-On HTTPS or localhost, open the site online first. Use the installation option in a supporting browser. The service worker stores the offline recovery page. Campus records and sign-in require a connection.
+On HTTPS or localhost, open the site online first. Use the installation option in a supporting browser. The service worker stores the offline recovery page and revalidates public assets in the background. Campus records and sign-in require a connection.
 
 The default backend is in `frontend/js/core/config.js`. For a test server, set `window.CAMPORA_API_BASE` to its trusted HTTPS origin before the app module loads. Omit the trailing /api. Never put credentials in configuration.
 
