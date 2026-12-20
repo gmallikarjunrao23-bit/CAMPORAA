@@ -165,9 +165,16 @@ class Campus(unittest.TestCase):
         p.reload()
         expect(p.locator("html")).to_have_attribute("data-theme", "dark")
         expect(p.locator(".welcome")).to_be_visible()
+        p.goto(URL + "#attendance")
+        expect(p.locator(".insight")).to_be_visible()
         p.context.set_offline(True)
         p.reload()
         expect(p.locator("h1")).to_contain_text("offline")
+
+        p.context.set_offline(False)
+        p.get_by_text("Try again", exact=True).click()
+        expect(p.locator(".insight")).to_be_visible()
+        expect(p).to_have_url(URL + "#attendance")
 
     def test_08_errors(self):
         p = self.page()

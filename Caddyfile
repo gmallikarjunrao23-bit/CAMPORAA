@@ -6,7 +6,7 @@
         Referrer-Policy strict-origin-when-cross-origin
         X-Frame-Options DENY
         Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-        Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-9U66TqLEof9mOOf7HprsEZ1URNBc7Djv655KYwQM36g='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://*.up.railway.app; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-9U66TqLEof9mOOf7HprsEZ1URNBc7Djv655KYwQM36g=' 'sha256-bjiEirv1AyegKQjMJkIw9POqS5I1/ZSsop8QxL+Nv1g='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://*.up.railway.app; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         ?Cache-Control "no-cache"
     }
     @versioned path_regexp ^/vendor/[^/]+@[0-9]+\.[0-9]+\.[0-9]+/
