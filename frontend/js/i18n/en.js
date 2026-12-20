@@ -441,7 +441,7 @@ const words = {
   hero: "Your Campus. One Smart Platform.",
   overline: "Smart campus platform",
   pitch:
-    "Attendance, timetables, notes, assignments and AI study support. All in one place for your college.",
+    "Check attendance, plan your classes and get study help from AI. All in one place.",
   built: "Built for diploma colleges",
   features: "Features",
   how: "How it works",

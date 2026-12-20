@@ -23,6 +23,20 @@ function arrow(action, icon, key) {
 function controls() {
   return h`<div class="tools">${arrow(-1, "left", "goPrev")}<output></output>${arrow(1, "right", "goNext")}</div>`;
 }
+// Small illustrative marks echo the controls in each product tour step.
+function illustration(n) {
+  const marks = [
+    h`<circle cx="100" cy="48" r="31" stroke-opacity=".2" stroke-width="8"/><circle cx="100" cy="48" r="31" stroke-width="8" stroke-dasharray="160 195" transform="rotate(-90 100 48)"/><path d="m89 48 8 8 15-17"/>`,
+    h`<rect x="57" y="21" width="86" height="60" rx="9"/><path d="M57 37h86M77 14v12m46-12v12"/>${[0, 1, 2, 3, 4].map((k) => h`<path d="M${72 + k * 14} 49v1m0 13v1" stroke-width="7" opacity="${k === 2 ? 1 : 0.27}"/>`)}`,
+    h`<path d="M58 68V25q0-7 7-7h25l10 10h34q7 0 7 7v34" fill="currentColor" fill-opacity=".16"/><path d="M54 45q0-4 5-4h82q6 0 5 5l-5 26q-1 5-7 5H66q-6 0-7-5Z"/><path d="M89 59h22"/>`,
+    h`<rect x="66" y="16" width="68" height="68" rx="10"/><rect x="85" y="10" width="30" height="12" rx="4" fill="var(--surface-1)"/><path d="m78 40 4 4 8-9m-12 25 4 4 8-9M100 40h20m-20 20h20"/>`,
+    h`<path d="M65 61v-9q0-23 19-23h12l31-15v62L96 61H65l8 19h15l-6-19M96 30v30M139 45h10m-11-12 7-6m-7 30 7 6" />`,
+    h`${[0, 1, 2, 3, 4].map((k) => h`<path d="M${64 + k * 18} 73V${[52, 38, 46, 24, 32][k]}" stroke-width="11" opacity="${k === 3 ? 1 : 0.45}"/>`)}`,
+    h`${[1, 2, 3, 4].map((k) => h`<ellipse cx="100" cy="48" rx="67" ry="19" transform="rotate(${k * 28 - 70} 100 48)" opacity="${k * 0.19}"/>`)}<path d="M100 28Q103 45 120 48Q103 51 100 68Q97 51 80 48Q97 45 100 28" fill="currentColor"/>`,
+  ];
+  return h`<div class="illustration" aria-hidden="true"><svg viewBox="0 0 200 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${marks[n]}</svg></div>`;
+}
+
 /** Render the remainder of the marketing site with the same UI primitives as the library. */
 export function content() {
   const ribbon = modules.map(
@@ -33,7 +47,7 @@ export function content() {
  <div class="rail">${modules.map(([name], n) => h`<button title="${name}" aria-label="${name}" data-step-link="${n}"><span></span></button>`)}</div>
  <div class="captionBox" aria-live="polite"></div>${controls()}</div>${devices()}</div></section>
  <div class="belt" aria-hidden="true"><div>${[ribbon, ribbon, ribbon, ribbon]}</div></div>
- <section id="features" class="wrap block"><div class="kicker">${t("features")}</div><h2>${t("featureHeading")}</h2><div class="feature-grid">${modules.map(([name, detail], n) => h`<article><div class="tile">${i(icons[n], 26)}</div><h3>${name}</h3><p>${detail}</p><a href="#how" data-see="${n}" aria-label="${t("see")} · ${name}">${t("see")}${i("arrow", 18)}</a></article>`)}</div></section>
+ <section id="features" class="wrap block"><div class="kicker">${t("features")}</div><h2>${t("featureHeading")}</h2><div class="feature-grid">${modules.map(([name, detail], n) => h`<article>${illustration(n)}<h3>${name}</h3><p>${detail}</p><a href="#how" data-see="${n}" aria-label="${t("see")} · ${name}">${t("see")}${i("arrow", 18)}</a></article>`)}</div></section>
  <section id="numbers"><div class="wrap numbers">${[7, 3, 1, 0].map((v, n) => h`<div><strong data-count="${v}">${v}</strong>${t("counts")[n]}</div>`)}</div></section>
  <section id="rolesLink" class="wrap block"><div class="kicker">${t("rolesLink")}</div><h2>${t("roleHeading")}</h2>
  <div class="choices" role="group" aria-label="${t("rolesLink")}">${t("views").map(([title], n) => h`<button data-role="${n}" aria-pressed="${n === 0}">${title}</button>`)}</div>
