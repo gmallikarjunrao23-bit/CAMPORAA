@@ -12,12 +12,12 @@ const tile = `varying vec2 v;uniform float time,dark,quality;uniform sampler2D s
 void main(){
  vec2 p=abs(v-.5)-.255;float d=length(max(p,0.))+min(max(p.x,p.y),0.)-.215;
  if(d>0.)discard;
- vec3 col=mix(vec3(.93,.97,1.),vec3(.12,.22,.42),dark);
+ vec3 col=mix(vec3(.14,.30,.67),vec3(.08,.17,.41),dark);
  col+=vec3(.04,.04,.07)*(v.y+.45*sin(time*.7+v.x*2.))*quality;
  col=mix(col,vec3(.58,.76,1.),.8*(1.-smoothstep(-.065,-.02,d))*(1.-v.y));
- col=mix(col,vec3(1.),smoothstep(-.037,-.015,d)*.85);
+ col=mix(col,vec3(.71,.92,1.),smoothstep(-.032,-.012,d)*.76);
  float icon=texture2D(stamp,v).a;
- gl_FragColor=vec4(mix(col,mix(vec3(.1,.32,.94),vec3(.47,.82,1.),dark),icon),(.91+.09*icon)*(1.-smoothstep(-.012,0.,d)));
+ gl_FragColor=vec4(mix(col,vec3(.90,.97,1.),icon),(.68+.32*icon)*(1.-smoothstep(-.012,0.,d)));
 }`;
 function stamp(T, svg) {
   const canvas = document.createElement("canvas");
@@ -153,7 +153,7 @@ async function start(root, signal) {
       texture,
     };
     mesh.rotation.z = i % 2 ? -0.17 : 0.16;
-    mesh.scale.setScalar(0.67);
+    mesh.scale.setScalar(0.56);
     scene.add(mesh);
     return mesh;
   });
@@ -259,7 +259,7 @@ async function start(root, signal) {
         0.22 * Math.sin(u.phase),
       );
       m.scale.setScalar(
-        m.scale.x + ((m === hover ? 0.724 : 0.67) - m.scale.x) * 0.15,
+        m.scale.x + ((m === hover ? 0.625 : 0.56) - m.scale.x) * 0.15,
       );
     }
     ray.setFromCamera(pointer, camera);
